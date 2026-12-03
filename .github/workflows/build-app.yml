@@ -43,7 +43,7 @@ jobs:
 
   ios:
     name: iPhone (.ipa)
-    runs-on: macos-15
+    runs-on: macos-latest
     defaults:
       run:
         working-directory: native
