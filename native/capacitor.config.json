@@ -1,0 +1,8 @@
+{
+  "appId": "com.xzzackx.forma",
+  "appName": "Форма",
+  "webDir": "www",
+  "backgroundColor": "#07090E",
+  "ios": { "contentInset": "never", "backgroundColor": "#07090E" },
+  "android": { "backgroundColor": "#07090E" }
+}
