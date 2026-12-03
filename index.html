@@ -3325,6 +3325,8 @@ function viewImport(){
   sheetCtx = {view:"xferIn", parsed:null};
   sheetView("Вставить данные",
     `<p class="note" style="margin:0 0 8px">Вставьте сюда текст, который скопировали кнопкой «Скопировать данные» в другом месте.</p>
+     <button class="btn ghost" type="button" id="xferPaste">Вставить из буфера</button>
+     <p class="note" style="margin:8px 0 0">Или нажмите и подержите поле ниже, затем выберите «Вставить».</p>
      <textarea class="note-in" id="xferIn" rows="5" placeholder="FORMA1:…" style="font-size:12px;word-break:break-all"></textarea>
      <div id="xferInfo"></div>`,
     `<button class="btn" type="button" id="xferApply" disabled>Загрузить</button>`);
@@ -3422,6 +3424,11 @@ document.addEventListener("click", e=>{
   if (b.id==="xferCopyAgain"){ const t = $("xferOut"); try { navigator.clipboard.writeText(t.value).then(()=>toast("Скопировано"), ()=>{ t.focus(); t.select(); toast("Выделите текст и скопируйте"); }); } catch(e){ t.focus(); t.select(); } return; }
   if (b.id==="xferImport"){ viewImport(); return; }
   if (b.id==="xferApply"){ applyImport(); return; }
+  if (b.id==="xferPaste"){
+    const fail = ()=>{ toast("Нажмите и подержите поле, затем «Вставить»"); $("xferIn").focus(); };
+    try { navigator.clipboard.readText().then(t=>{ if (!t) { fail(); return; } $("xferIn").value = t; parseImport(); haptic(); }, fail); } catch(e){ fail(); }
+    return;
+  }
   if (b.id==="homeAdd"){ try { tg.addToHomeScreen(); } catch(e){ toast("Эта версия Telegram пока не умеет добавлять иконку"); } return; }
   if (b.id==="streakChip"){
     const st = currentStreak(), best = bestStreak();
