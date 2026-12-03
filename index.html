@@ -1005,6 +1005,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
 
       <button class="btn" id="saveBtn" type="button">Сохранить</button>
       <button class="link" type="button" id="obAgain" style="align-self:center;color:var(--muted)">Пройти знакомство заново</button>
+      <p class="note" style="text-align:center;margin:0">Форма · версия 2.4</p>
     </div>
   </section>
 </div>
@@ -3751,6 +3752,6 @@ document.addEventListener("input", e=>{
 })();
 </script>
 
-<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } }); navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{}); }</script>
 </body>
 </html>
