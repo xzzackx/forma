@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="theme-color" content="#07090E">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Форма">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Форма</title>
@@ -756,6 +764,33 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
   section:not([hidden]) > .stack > *, section:not([hidden]) > .head{animation:none}
   .rings circle,.ring circle,.mu .fill,.cup::after,.bar .tr i{transition:none}
 }
+
+/* Уровни достижений */
+.badge .md.lk{background:var(--surface-2);color:var(--muted);box-shadow:none;border:1px dashed var(--line)}
+.badge .md .lv{position:absolute;right:-5px;bottom:-5px;min-width:22px;height:20px;padding:0 5px;border-radius:999px;font-style:normal;font-family:var(--display);font-size:10px;font-weight:700;
+  display:grid;place-items:center;background:var(--surface);color:var(--fg);border:1.5px solid var(--b1);box-shadow:0 3px 8px -3px rgba(0,0,0,.4)}
+.badge small{font-size:10px;font-weight:700;color:var(--muted);margin-top:-3px}
+.bdrow.focus{background:var(--accent-soft);margin:0 -10px;padding:12px 10px;border-radius:16px}
+.bdrow .md .lv{right:-4px;bottom:-4px;min-width:20px;height:18px;font-size:9px}
+.bdrow .tier{font-style:normal;font-size:11px;font-weight:800;color:var(--b1);margin-left:4px;filter:saturate(1.2)}
+.bdrow .nx{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.steps{display:flex;gap:4px;margin-top:7px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--surface-2)}
+.steps i.on{background:linear-gradient(90deg,var(--b1),var(--b2))}
+.rankcard{border-radius:20px;padding:16px;color:#F5F7FB;background:radial-gradient(120% 140% at 100% 0%, rgba(255,90,38,.5), transparent 55%),linear-gradient(160deg,#151A27,#0B0E15);margin-bottom:6px}
+.rankcard small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.rankcard b{display:block;font-family:var(--display);font-size:26px;letter-spacing:-.04em;margin:4px 0}
+.rankcard span{font-size:12.5px;opacity:.75}
+.rankcard .pg{height:6px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.rankcard .pg i{display:block;height:100%;background:linear-gradient(90deg,#FF5A26,#FFC53D)}
+
+/* Установка на рабочий стол */
+.installcard{display:flex;gap:14px;align-items:flex-start}
+.installcard img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 8px 18px -10px var(--accent)}
+.installcard b{display:block;font-size:15px;margin-bottom:3px}
+.installcard p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.installcard .row{display:flex;gap:14px;margin-top:8px}
+.installcard svg{width:15px;height:15px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -769,6 +804,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
       <button type="button" class="streak" id="streakChip" aria-label="Серия дней"></button>
     </div>
     <div class="stack">
+      <div class="card installcard" id="installCard" hidden></div>
       <button type="button" class="hero" id="todayHero" style="text-align:left;width:100%;font:inherit" aria-label="Открыть питание"></button>
       <div class="quick">
         <button type="button" class="qa" data-qa="food"><span class="ic" style="background:linear-gradient(135deg,var(--accent),var(--accent-2))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Еда</button>
@@ -779,7 +815,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
       <div id="tipsCard"><p class="label" style="margin-left:2px">Подсказки на сегодня</p><div class="tips" id="tips"></div></div>
       <div class="card" id="waterCard"></div>
       <div class="card"><div class="prog-top"><p class="label">Нагрузка по мышцам · 7 дней</p><button type="button" class="link" id="musInfo" style="padding:0;font-size:12.5px">Что это?</button></div><div id="muscles"></div></div>
-      <div class="card"><div class="prog-top"><p class="label">Достижения</p><button type="button" class="link" id="badgesAll" style="padding:0;font-size:12.5px">Все</button></div><div class="badges" id="badges"></div></div>
+      <div class="card"><div class="prog-top"><p class="label">Достижения · <span id="badgeRank" style="color:var(--accent);letter-spacing:.06em"></span></p><button type="button" class="link" id="badgesAll" style="padding:0;font-size:12.5px">Все</button></div><div class="badges" id="badges"></div></div>
     </div>
   </section>
 
@@ -950,6 +986,12 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
           </div>
           <p class="note">Калории посчитаются сами: белки и углеводы по 4 ккал, жиры по 9 ккал на грамм.</p>
         </div>
+      </div>
+
+      <div class="card" id="homeCard" hidden>
+        <div class="prog-top"><p class="label">Иконка на рабочем столе</p><span class="status info" id="homeStatus"></span></div>
+        <p class="note" style="margin:0">Приложение будет открываться с рабочего стола телефона одним касанием, без поиска бота. Данные останутся те же.</p>
+        <button class="btn" type="button" id="homeAdd" style="margin-top:12px">Добавить на рабочий стол</button>
       </div>
 
       <button class="btn" id="saveBtn" type="button">Сохранить</button>
@@ -1592,7 +1634,26 @@ const EX = [
   // добавлено позже
   ["Махи в кроссовере","Плечи"],["Бабочка","Грудь"],
   ["Тяга верхнего блока узким хватом","Спина"],["Тяга верхнего блока обратным хватом","Спина"],["Тяга горизонтального блока широким хватом","Спина"],
-  ["Сгибания рук в тренажёре","Руки"],["Разгибания рук в тренажёре","Руки"]
+  ["Сгибания рук в тренажёре","Руки"],["Разгибания рук в тренажёре","Руки"],
+  // добавлено в версии 2.1
+  ["Жим гантелей на наклонной скамье","Грудь"],["Жим лёжа головой вниз","Грудь"],["Жим в тренажёре сидя","Грудь"],["Жим в Смите лёжа","Грудь"],
+  ["Жим в Смите на наклонной","Грудь"],["Пуловер с гантелью","Грудь"],["Сведение рук в кроссовере снизу","Грудь"],["Отжимания с отягощением","Грудь","bw"],
+  ["Подтягивания обратным хватом","Спина","bw"],["Подтягивания в гравитроне","Спина"],["Австралийские подтягивания","Спина","bw"],["Т-тяга","Спина"],
+  ["Тяга в рычажном тренажёре","Спина"],["Пуловер на блоке","Спина"],["Тяга с плинтов","Спина"],["Тяга Пендлея","Спина"],
+  ["Шраги со штангой","Спина"],["Шраги с гантелями","Спина"],["Гиперэкстензия с весом","Спина"],
+  ["Фронтальный присед","Ноги"],["Гакк-присед","Ноги"],["Приседания в Смите","Ноги"],["Гоблет-присед","Ноги"],["Болгарские сплит-приседания","Ноги"],
+  ["Сумо-тяга","Ноги"],["Выпады в ходьбе","Ноги"],["Зашагивания на платформу","Ноги"],["Ягодичный мост со штангой","Ноги"],
+  ["Отведение ноги в кроссовере","Ноги"],["Сведение ног в тренажёре","Ноги"],["Разведение ног в тренажёре","Ноги"],
+  ["Подъёмы на носки сидя","Ноги"],["Жим ногами одной ногой","Ноги"],["Нордические сгибания","Ноги","bw"],["Приседания без веса","Ноги","bw"],
+  ["Жим Арнольда","Плечи"],["Жим гантелей стоя","Плечи"],["Жим в тренажёре на плечи","Плечи"],["Тяга каната к лицу","Плечи"],
+  ["Обратная бабочка","Плечи"],["Подъём гантелей перед собой","Плечи"],["Махи в тренажёре","Плечи"],["Жим штанги сидя","Плечи"],
+  ["Подъём EZ-штанги на бицепс","Руки"],["Сгибания на скамье Скотта","Руки"],["Концентрированный подъём","Руки"],["Подъём на бицепс на нижнем блоке","Руки"],
+  ["Подъём на бицепс на наклонной скамье","Руки"],["Обратный подъём штанги","Руки"],["Сгибания запястий","Руки"],["Разгибания с канатом на блоке","Руки"],
+  ["Разгибание гантели из-за головы","Руки"],["Разгибания над головой на блоке","Руки"],["Обратные отжимания от скамьи","Руки","bw"],["Отжимания узким хватом","Руки","bw"],
+  ["Скручивания на блоке","Пресс"],["Обратные скручивания","Пресс","bw"],["Велосипед","Пресс","bw"],["Русские скручивания","Пресс"],
+  ["Ролик для пресса","Пресс","bw"],["Подъёмы коленей в упоре","Пресс","bw"],["Мёртвый жук","Пресс","bw"],["Вакуум","Пресс","sec"],["Уголок","Пресс","sec"],
+  ["Ходьба","Кардио","min"],["Ходьба на беговой дорожке в гору","Кардио","min"],["Гребной тренажёр","Кардио","min"],["Степпер","Кардио","min"],
+  ["Плавание","Кардио","min"],["Велосипед на улице","Кардио","min"],["Берпи","Кардио","bw"],["Интервальная тренировка","Кардио","min"]
 ].map(([n,g,k],i)=>({id:"x"+i, n, g, t: k==="sec"||k==="min" ? k : "reps", bw: k==="bw"}));
 
 let myEx = [], workouts = [], active = null, restSec = 90, woExDismissed = false, histLimit = 8;
@@ -2721,8 +2782,6 @@ function viewMeasChart(k){
 // ---------- Сегодня: кольца, вода, серия, подсказки, мышцы, достижения ----------
 // =====================================================================
 const HISTORY_DAYS = 42;   // сколько дней питания подгружаем для серии, подсказок и расчёта расхода
-const KEY_BADGES = "forma_badges_v1";
-let seenBadges = null;
 const svgI = (path, sw = 2.2, extra = "") => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}>${path}</svg>`;
 const IC = {
   flame:'<path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.7-2.6-6-4.2-8.4-.6 2-1.6 3.1-2.8 3.6.3-3.3-1.2-6.6-4-8.6.2 3.6-1.9 6-3.3 8.3A7.6 7.6 0 0 0 5 15.4C5 19.1 7.6 22 12 22z"/>',
@@ -2836,7 +2895,24 @@ function renderMuscles(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll("#muscles .fill").forEach(el=>el.style.width = el.dataset.w + "%")));
 }
 
-// ---------- Достижения ----------
+// ---------- Достижения с уровнями ----------
+// У каждого достижения 4–6 уровней. Полученный уровень не теряется, даже если показатель потом снизится.
+const KEY_BADGES2 = "forma_badges_v2", KEY_COUNTERS = "forma_counters_v1", KEY_STREAK_BEST = "forma_streak_best_v1";
+let badgeLevels = null, dayCounters = {upTo:null, logged:0, protein:0, water:0, onTarget:0}, streakBest = 0;
+const TIERS = [
+  {n:"Бронза",  c:["#E0954F","#8C4A1C"]},
+  {n:"Серебро", c:["#E3E8F0","#8792A4"]},
+  {n:"Золото",  c:["#FFD54A","#E0900A"]},
+  {n:"Платина", c:["#7FF3E0","#2398C2"]},
+  {n:"Алмаз",   c:["#C3A8FF","#5E6BFF"]},
+  {n:"Легенда", c:["#FF6A2A","#C3204A"]}
+];
+const ROMAN = ["I","II","III","IV","V","VI"];
+const RANKS = [[0,"Новичок"],[5,"Любитель"],[15,"Атлет"],[30,"Профи"],[50,"Элита"],[75,"Легенда зала"]];
+const unitFmt = {
+  n: v => fmt(v), kg: v => fmt1(v) + " кг", t: v => fmt1(v/1000) + " т", d: v => `${fmt(v)} ${dayWordN(Math.round(v))}`,
+  x: v => "×" + fmt1(v), min: v => fmt(v) + " мин"
+};
 function prCount(){
   const best = {}; let n = 0;
   realWorkouts().forEach(w=>w.ex.forEach(e=>{ const m = metric(e, e.sets.filter(s=>s.k!=="w")); if (!m) return;
@@ -2844,65 +2920,125 @@ function prCount(){
     best[e.eid] = Math.max(best[e.eid] ?? -Infinity, m.v); }));
   return n;
 }
+// Счётчики по дням: каждый завершённый день считается один раз, после того как закончился
+async function updateDayCounters(){
+  const c = await store.get(KEY_COUNTERS);
+  if (c && typeof c === "object") dayCounters = {...dayCounters, ...c};
+  const n = norm(S), wg = waterGoal(), yesterday = prevDayOf(TODAY);
+  let changed = false;
+  for (let i = HISTORY_DAYS-1; i >= 1; i--) {
+    const k = dayKeyAgo(i);
+    if (dayCounters.upTo && k <= dayCounters.upTo) continue;
+    const d = realDay(k), w = waterOf(k);
+    if (d && d.items.length) {
+      const e = sum(d.items); dayCounters.logged++;
+      if (e.p >= n.p*0.95) dayCounters.protein++;
+      if (Math.abs(e.k - n.kcal) <= n.kcal*0.1) dayCounters.onTarget++;
+    }
+    if (w >= wg) dayCounters.water++;
+    changed = true;
+  }
+  if (dayCounters.upTo !== yesterday) { dayCounters.upTo = yesterday; changed = true; }
+  if (changed) store.set(dayCounters, KEY_COUNTERS);
+  const sb = await store.get(KEY_STREAK_BEST); streakBest = typeof sb === "number" ? sb : 0;
+}
 function badgeStats(){
-  const rw = realWorkouts(), n = norm(S);
-  const loggedKeys = Array.from({length:HISTORY_DAYS},(_,i)=>dayKeyAgo(i)).filter(k=>realDay(k));
+  const rw = realWorkouts();
   const bench = plBest("x0", rw), sq = plBest("x14", rw), dl = plBest("x7", rw);
+  const total = bench && sq && dl ? bench.w + sq.w + dl.w : 0;
+  const best = Math.max(streakBest, bestStreak(), currentStreak().n);
+  if (best > streakBest) { streakBest = best; store.set(best, KEY_STREAK_BEST); }
+  const cardio = rw.reduce((a,w)=>a + w.ex.filter(e=>e.t==="min").reduce((b,e)=>b + e.sets.reduce((c,s)=>c+(s.t||0),0),0), 0);
+  const p = S.plan, lw = weights[weights.length-1];
+  const goal = p && p.on && p.startW != null && p.target != null && lw && Math.abs(p.target - p.startW) >= 1 && (p.target - p.startW)*(lw.w - p.target) >= 0 ? 1 : 0;
   return {
-    wo: rw.length, best: bestStreak(), pr: prCount(),
-    vol: rw.reduce((a,w)=>Math.max(a, woVolume(w)), 0),
-    bench: bench ? bench.w : 0, total: bench && sq && dl ? bench.w + sq.w + dl.w : 0,
-    early: rw.some(w=>new Date(w.start).getHours() < 8) ? 1 : 0,
-    night: rw.some(w=>new Date(w.start).getHours() >= 21) ? 1 : 0,
-    weigh: weights.length, meas: meas.length, plans: plans.length,
-    water: Array.from({length:HISTORY_DAYS},(_,i)=>dayKeyAgo(i)).some(k=>waterOf(k) >= waterGoal()) ? 1 : 0,
-    protein: loggedKeys.filter(k=>sum(days[k].items).p >= n.p*0.95).length
+    wo: rw.length, sets: rw.reduce((a,w)=>a+woSets(w),0), streak: best, pr: prCount(),
+    vol1: rw.reduce((a,w)=>Math.max(a, woVolume(w)), 0), volAll: rw.reduce((a,w)=>a+woVolume(w), 0),
+    bench: bench ? bench.w : 0, squat: sq ? sq.w : 0, dead: dl ? dl.w : 0, total, rel: total && S.weight ? total/S.weight : 0,
+    early: rw.filter(w=>new Date(w.start).getHours() < 8).length, night: rw.filter(w=>new Date(w.start).getHours() >= 21).length,
+    long: rw.filter(w=>w.end - w.start >= 90*60000).length, planned: rw.filter(w=>w.planId).length,
+    variety: new Set(rw.flatMap(w=>w.ex.map(e=>e.eid))).size, cardio,
+    logged: dayCounters.logged + (realDay(TODAY) && realDay(TODAY).items.length ? 1 : 0),
+    protein: dayCounters.protein, water: dayCounters.water + (waterOf(TODAY) >= waterGoal() ? 1 : 0), onTarget: dayCounters.onTarget,
+    weigh: weights.length, meas: meas.length, goal
   };
 }
+// cat: категория; k: показатель; L: пороги уровней; u: единицы
 const BADGES = [
-  {id:"first", t:"Первый шаг", d:"Проведите первую тренировку", ic:"dumbbell", c:["#FF5A26","#FFA526"], k:"wo", g:1},
-  {id:"wo10", t:"Десятка", d:"10 тренировок", ic:"star", c:["#7B5CFF","#5E8DFF"], k:"wo", g:10},
-  {id:"wo50", t:"Полтинник", d:"50 тренировок", ic:"trophy", c:["#FFC53D","#FF7A1A"], k:"wo", g:50},
-  {id:"streak7", t:"Неделя в огне", d:"7 дней подряд с записями", ic:"flame", c:["#FF4F1F","#FFC53D"], k:"best", g:7},
-  {id:"streak30", t:"Железная воля", d:"30 дней подряд", ic:"bolt", c:["#FF2D55","#FF7A1A"], k:"best", g:30},
-  {id:"pr5", t:"Рекордсмен", d:"5 личных рекордов", ic:"trophy", c:["#FFC53D","#FF5A26"], k:"pr", g:5},
-  {id:"ton10", t:"10 тонн", d:"Тоннаж 10 000 кг за тренировку", ic:"stack", c:["#2FE0A4","#0E9F7A"], k:"vol", g:10000},
-  {id:"bench100", t:"Клуб 100", d:"Жим лёжа 100 кг", ic:"target", c:["#FF5A26","#C5203A"], k:"bench", g:100},
-  {id:"total300", t:"Триста", d:"Сумма троеборья 300 кг", ic:"chart", c:["#5E8DFF","#2F3FFF"], k:"total", g:300},
-  {id:"early", t:"Ранняя пташка", d:"Тренировка до 8 утра", ic:"sun", c:["#FFC53D","#FF9A1F"], k:"early", g:1},
-  {id:"night", t:"Ночная смена", d:"Тренировка после 21:00", ic:"moon", c:["#5E8DFF","#7B5CFF"], k:"night", g:1},
-  {id:"protein5", t:"Белковый", d:"Норма белка в 5 дней", ic:"egg", c:["#5E8DFF","#3CC8FF"], k:"protein", g:5},
-  {id:"water", t:"Гидратация", d:"Выпить норму воды за день", ic:"drop", c:["#3CC8FF","#2F6BFF"], k:"water", g:1},
-  {id:"weigh8", t:"Под контролем", d:"8 взвешиваний", ic:"scale", c:["#2FE0A4","#13A3DE"], k:"weigh", g:8},
-  {id:"meas", t:"Сантиметр", d:"Первые замеры тела", ic:"ruler", c:["#FF9A1F","#FF5A26"], k:"meas", g:1},
-  {id:"plan", t:"Архитектор", d:"Создать свой план", ic:"plan", c:["#7B5CFF","#C34BFF"], k:"plans", g:1}
+  {id:"wo", cat:"Тренировки", t:"Постоянство", d:"Проведённые тренировки", ic:"dumbbell", k:"wo", L:[1,10,25,50,100,250], u:"n"},
+  {id:"streak", cat:"Тренировки", t:"В огне", d:"Дней подряд с записями", ic:"flame", k:"streak", L:[3,7,14,30,60,100], u:"d"},
+  {id:"sets", cat:"Тренировки", t:"Подходы", d:"Рабочих подходов всего", ic:"stack", k:"sets", L:[50,250,1000,2500,5000], u:"n"},
+  {id:"planned", cat:"Тренировки", t:"По плану", d:"Тренировки, начатые из плана", ic:"plan", k:"planned", L:[1,10,30,60,100], u:"n"},
+  {id:"variety", cat:"Тренировки", t:"Коллекционер", d:"Разных упражнений выполнено", ic:"star", k:"variety", L:[5,15,30,50,80], u:"n"},
+  {id:"long", cat:"Тренировки", t:"Выносливость", d:"Тренировки дольше 1,5 часа", ic:"bolt", k:"long", L:[1,5,15,30], u:"n"},
+  {id:"early", cat:"Тренировки", t:"Ранняя пташка", d:"Тренировки до 8 утра", ic:"sun", k:"early", L:[1,5,15,30], u:"n"},
+  {id:"night", cat:"Тренировки", t:"Ночная смена", d:"Тренировки после 21:00", ic:"moon", k:"night", L:[1,5,15,30], u:"n"},
+  {id:"cardio", cat:"Тренировки", t:"Кардио", d:"Минут кардио", ic:"drop", k:"cardio", L:[30,120,300,600,1500], u:"min"},
+  {id:"pr", cat:"Сила", t:"Рекордсмен", d:"Личных рекордов поставлено", ic:"trophy", k:"pr", L:[1,5,15,30,60,100], u:"n"},
+  {id:"bench", cat:"Сила", t:"Жим лёжа", d:"Максимальный вес в жиме лёжа", ic:"target", k:"bench", L:[60,80,100,120,140,160], u:"kg"},
+  {id:"squat", cat:"Сила", t:"Присед", d:"Максимальный вес в приседе", ic:"target", k:"squat", L:[80,100,140,180,200,220], u:"kg"},
+  {id:"dead", cat:"Сила", t:"Становая", d:"Максимальный вес в становой тяге", ic:"target", k:"dead", L:[100,140,180,220,250,280], u:"kg"},
+  {id:"total", cat:"Сила", t:"Троеборье", d:"Сумма приседа, жима и становой", ic:"chart", k:"total", L:[200,300,400,500,600], u:"kg"},
+  {id:"rel", cat:"Сила", t:"Сила к весу", d:"Сумма троеборья в весах тела", ic:"bolt", k:"rel", L:[3,4,5,6,7], u:"x"},
+  {id:"vol1", cat:"Сила", t:"Тоннаж за раз", d:"Тоннаж одной тренировки", ic:"stack", k:"vol1", L:[5000,10000,15000,20000,30000], u:"t"},
+  {id:"volAll", cat:"Сила", t:"Тонны железа", d:"Тоннаж за всё время", ic:"stack", k:"volAll", L:[10000,50000,100000,250000,500000,1000000], u:"t"},
+  {id:"logged", cat:"Питание", t:"Летописец", d:"Дней с записями еды", ic:"plan", k:"logged", L:[1,7,30,100,200,365], u:"d"},
+  {id:"protein", cat:"Питание", t:"Белковый", d:"Дней с нормой белка", ic:"egg", k:"protein", L:[5,15,30,60,100], u:"d"},
+  {id:"onTarget", cat:"Питание", t:"Точно в цель", d:"Дней с калориями ±10% от нормы", ic:"target", k:"onTarget", L:[3,10,30,60,100], u:"d"},
+  {id:"water", cat:"Питание", t:"Гидратация", d:"Дней с нормой воды", ic:"drop", k:"water", L:[1,7,30,60,100], u:"d"},
+  {id:"weigh", cat:"Прогресс", t:"Под контролем", d:"Взвешиваний записано", ic:"scale", k:"weigh", L:[1,8,25,50,100], u:"n"},
+  {id:"meas", cat:"Прогресс", t:"Сантиметр", d:"Замеров тела записано", ic:"ruler", k:"meas", L:[1,5,12,25], u:"n"},
+  {id:"goal", cat:"Прогресс", t:"Цель достигнута", d:"Достичь целевого веса из профиля", ic:"trophy", k:"goal", L:[1], u:"n"}
 ];
 function badgeState(){
   const st = badgeStats();
-  return BADGES.map(b=>{ const cur = st[b.k] || 0; return {...b, cur, done: cur >= b.g, ratio: Math.min(1, cur/b.g)}; });
+  return BADGES.map(b=>{
+    const cur = st[b.k] || 0, got = b.L.filter(x=>cur >= x).length;
+    const lvl = Math.max(got, badgeLevels && badgeLevels[b.id] || 0);
+    const next = b.L[lvl], prevT = lvl ? b.L[lvl-1] : 0;
+    const ratio = next == null ? 1 : Math.max(0, Math.min(1, (cur - prevT)/(next - prevT)));
+    return {...b, cur, lvl, next, ratio, max: lvl >= b.L.length};
+  });
 }
-const badgeMd = (b, cls = "") => `<span class="md ${cls}" style="--b1:${b.c[0]};--b2:${b.c[1]}">${svgI(IC[b.ic], 2)}</span>`;
+const athleteRank = list => { const pts = list.reduce((a,b)=>a+b.lvl,0); let r = RANKS[0], nx = null;
+  for (let i = 0; i < RANKS.length; i++) if (pts >= RANKS[i][0]) { r = RANKS[i]; nx = RANKS[i+1] || null; }
+  return {pts, name:r[1], next:nx, maxPts: list.reduce((a,b)=>a+b.L.length,0)}; };
+const tierOf = lvl => TIERS[Math.min(TIERS.length, Math.max(1, lvl)) - 1];
+const badgeMd = b => { const t = tierOf(b.lvl);
+  return `<span class="md ${b.lvl ? "" : "lk"}" style="--b1:${t.c[0]};--b2:${t.c[1]}">${svgI(IC[b.ic], 2)}${b.lvl ? `<i class="lv">${ROMAN[b.lvl-1]}</i>` : ""}</span>`; };
 function renderBadges(){
-  const list = badgeState();
-  const order = list.slice().sort((a,b)=>(b.done - a.done) || (b.ratio - a.ratio));
-  $("badges").innerHTML = order.slice(0,8).map(b=>`<button type="button" class="badge ${b.done ? "" : "locked"}" data-badge="${b.id}">${badgeMd(b)}<span>${b.t}</span></button>`).join("");
-  // Новые достижения: празднуем один раз
-  const done = list.filter(b=>b.done).map(b=>b.id);
-  if (seenBadges == null) return;
-  const fresh = done.filter(id=>!seenBadges.includes(id));
-  if (fresh.length) {
-    seenBadges = [...new Set([...seenBadges, ...done])]; store.set(seenBadges, KEY_BADGES);
-    const b = BADGES.find(x=>x.id===fresh[0]);
-    setTimeout(()=>{ celebrate(); showPop("Достижение открыто", b.t); }, 400);
+  const list = badgeState(), rk = athleteRank(list);
+  $("badgeRank").textContent = `${rk.name} · ${rk.pts} очк.`;
+  const order = list.slice().sort((a,b)=>(b.lvl - a.lvl) || (b.ratio - a.ratio));
+  $("badges").innerHTML = order.slice(0,8).map(b=>`<button type="button" class="badge ${b.lvl ? "" : "locked"}" data-badge="${b.id}">${badgeMd(b)}<span>${b.t}</span><small>${b.lvl ? tierOf(b.lvl).n : "не открыто"}</small></button>`).join("");
+  if (badgeLevels == null) return;
+  // Празднуем новые уровни один раз
+  const ups = list.filter(b=>b.lvl > (badgeLevels[b.id] || 0));
+  if (ups.length) {
+    ups.forEach(b=>badgeLevels[b.id] = b.lvl); store.set(badgeLevels, KEY_BADGES2);
+    const b = ups.sort((a,c)=>c.lvl-a.lvl)[0];
+    setTimeout(()=>{ celebrate(); showPop(b.lvl > 1 ? "Новый уровень" : "Достижение открыто", `${b.t} — ${tierOf(b.lvl).n}`); }, 400);
   }
 }
 function viewBadges(focus){
   sheetCtx = {view:"badges"};
-  const list = badgeState(), n = list.filter(b=>b.done).length;
-  sheetView(`Достижения · ${n} из ${list.length}`,
-    `<div class="bdlist">${list.sort((a,b)=>(b.done-a.done)||(b.ratio-a.ratio)).map(b=>`<div class="bdrow" ${b.id===focus ? 'style="background:var(--accent-soft);margin:0 -10px;padding:12px 10px;border-radius:16px"' : ""}>
-      <span class="badge ${b.done ? "" : "locked"}" style="flex:none">${badgeMd(b)}</span>
-      <div><b>${b.t}</b><span>${b.d}${b.done ? " · получено" : ""}</span>${b.done ? "" : `<div class="pg"><i style="width:${Math.round(b.ratio*100)}%"></i></div>`}</div></div>`).join("")}</div>`);
+  const list = badgeState(), rk = athleteRank(list), opened = list.filter(b=>b.lvl).length;
+  const cats = [...new Set(BADGES.map(b=>b.cat))];
+  const row = b => { const fmtU = unitFmt[b.u];
+    return `<div class="bdrow ${b.id===focus ? "focus" : ""}" id="bd-${b.id}">
+      <span class="badge ${b.lvl ? "" : "locked"}" style="flex:none">${badgeMd(b)}</span>
+      <div><b>${b.t}${b.lvl ? ` <em class="tier" style="--b1:${tierOf(b.lvl).c[0]}">${tierOf(b.lvl).n}</em>` : ""}</b>
+        <span>${b.d}: ${fmtU(b.cur)}</span>
+        <div class="steps">${b.L.map((x,i)=>`<i class="${i < b.lvl ? "on" : ""}" style="--b1:${TIERS[i].c[0]};--b2:${TIERS[i].c[1]}" title="${TIERS[i].n}: ${fmtU(x)}"></i>`).join("")}</div>
+        <span class="nx">${b.max ? "Максимальный уровень" : `${tierOf(b.lvl+1).n}: ${fmtU(b.cur)} из ${fmtU(b.next)}`}</span>
+        ${b.max ? "" : `<div class="pg"><i style="width:${Math.round(b.ratio*100)}%"></i></div>`}</div></div>`; };
+  sheetView("Достижения",
+    `<div class="rankcard"><small>Ваш ранг</small><b>${rk.name}</b>
+       <span>${rk.pts} из ${rk.maxPts} очков · открыто ${opened} из ${list.length}${rk.next ? ` · до «${rk.next[1]}» ${rk.next[0] - rk.pts} очк.` : ""}</span>
+       <div class="pg"><i style="width:${Math.round(rk.pts/rk.maxPts*100)}%"></i></div></div>
+     <p class="note">Каждый новый уровень любого достижения — одно очко. Уровни: ${TIERS.map(t=>t.n).join(" → ")}.</p>
+     ${cats.map(c=>`<p class="subhead">${c}</p><div class="bdlist">${list.filter(b=>b.cat===c).sort((a,b)=>(b.lvl-a.lvl)||(b.ratio-a.ratio)).map(row).join("")}</div>`).join("")}`);
+  if (focus) setTimeout(()=>{ const el = $("bd-"+focus); el && el.scrollIntoView({block:"center"}); }, 60);
 }
 
 // ---------- Подсказки ----------
@@ -3012,7 +3148,7 @@ function renderToday(){
         <linearGradient id="gR2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B6CFF"/><stop offset="1" stop-color="#5E8DFF"/></linearGradient>
         <linearGradient id="gR3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3CC8FF"/><stop offset="1" stop-color="#2FE0C4"/></linearGradient></defs>
         ${R.map(([r,,g])=>`<circle cx="75" cy="75" r="${r}" stroke="rgba(255,255,255,.08)" stroke-width="11"/>`).join("")}
-        ${R.map(([r,f,g],i)=>`<circle class="rg" cx="75" cy="75" r="${r}" stroke="url(#${g})" stroke-width="11" stroke-dasharray="0 ${2*Math.PI*r}" data-len="${2*Math.PI*r*Math.min(1,Math.max(0,f))}" data-c="${2*Math.PI*r}"/>`).join("")}
+        ${R.map(([r,f,g],i)=>`<circle class="rg" cx="75" cy="75" r="${r}" stroke="url(#${g})" stroke-width="11" stroke-linecap="${f > 0.005 ? "round" : "butt"}" stroke-dasharray="0 ${2*Math.PI*r}" data-len="${2*Math.PI*r*Math.min(1,Math.max(0,f))}" data-c="${2*Math.PI*r}"/>`).join("")}
       </svg><div class="c"><b>${fmt(Math.abs(n.kcal - e.k))}</b><span>${over ? "сверх" : "осталось"}</span></div></div>
       <div class="legend">
         <div class="lg"><small><i style="background:#FF6A2A"></i>Калории</small><b>${fmt(e.k)}<em>/ ${fmt(n.kcal)}</em></b></div>
@@ -3084,6 +3220,40 @@ async function toggleAdapt(){
   toast(S.adapt.on ? "Норма пересчитана по вашему расходу" : "Вернулись к расчёту по формуле");
 }
 
+// ---------- Иконка на рабочем столе (Telegram Mini Apps, Bot API 8.0+) ----------
+function initHomeScreen(){
+  if (!tg || !tg.isVersionAtLeast || !tg.isVersionAtLeast("8.0") || typeof tg.addToHomeScreen !== "function") return;
+  const apply = status => {
+    if (status === "unsupported") { $("homeCard").hidden = true; return; }
+    $("homeCard").hidden = false;
+    const added = status === "added";
+    $("homeStatus").className = "status " + (added ? "ok" : "info");
+    $("homeStatus").textContent = added ? "Добавлено" : "Не добавлено";
+    $("homeAdd").textContent = added ? "Добавить ещё раз" : "Добавить на рабочий стол";
+  };
+  try { tg.checkHomeScreenStatus(apply); } catch(e){ apply("unknown"); }
+  try { tg.onEvent("homeScreenAdded", ()=>{ apply("added"); toast("Иконка добавлена на рабочий стол"); }); } catch(e){}
+}
+
+// ---------- Установка как приложение (только в версии на сайте, где есть manifest) ----------
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", e=>{ e.preventDefault(); installPrompt = e; renderInstall(); });
+window.addEventListener("appinstalled", ()=>{ installPrompt = null; renderInstall(); toast("Форма установлена на рабочий стол"); });
+function renderInstall(){
+  const card = $("installCard"); if (!card) return;
+  let dismissed = false; try { dismissed = localStorage.getItem("forma_install_hide") === "1"; } catch(e){}
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const hasManifest = !!document.querySelector('link[rel="manifest"]');
+  if (tg || standalone || dismissed || !hasManifest || (!ios && !installPrompt)) { card.hidden = true; return; }
+  const share = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>`;
+  card.hidden = false;
+  card.innerHTML = `<img src="icon-180.png" alt=""><div style="min-width:0"><b>Установите «Форму» как приложение</b>
+    <p>${ios ? `Нажмите ${share} «Поделиться» в Safari, затем «На экран «Домой»». Приложение откроется на весь экран и будет работать без интернета.`
+             : "Иконка на рабочем столе, открытие на весь экран и работа без интернета."}</p>
+    <div class="row">${ios ? "" : `<button type="button" class="link" id="installGo">Установить</button>`}<button type="button" class="link" id="installHide" style="color:var(--muted)">Скрыть</button></div></div>`;
+}
+
 // ---------- Вкладки ----------
 const TABS = ["today","food","train","plans","profile"];
 function showTab(t){
@@ -3141,6 +3311,9 @@ document.addEventListener("click", e=>{
   if (b.dataset.badge){ viewBadges(b.dataset.badge); openSheet(); haptic(); return; }
   if (b.id==="badgesAll"){ viewBadges(); openSheet(); haptic(); return; }
   if (b.id==="adaptToggle"){ toggleAdapt(); return; }
+  if (b.id==="installGo"){ if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(()=>{ installPrompt = null; renderInstall(); }); } return; }
+  if (b.id==="installHide"){ try { localStorage.setItem("forma_install_hide","1"); } catch(e){} renderInstall(); return; }
+  if (b.id==="homeAdd"){ try { tg.addToHomeScreen(); } catch(e){ toast("Эта версия Telegram пока не умеет добавлять иконку"); } return; }
   if (b.id==="streakChip"){
     const st = currentStreak(), best = bestStreak();
     sheetCtx = {view:"streak"};
@@ -3449,13 +3622,18 @@ document.addEventListener("input", e=>{
     });
   }
   await loadHistory();
-  const sb = await store.get(KEY_BADGES);
-  if (Array.isArray(sb)) seenBadges = sb; else { seenBadges = badgeState().filter(b=>b.done).map(b=>b.id); store.set(seenBadges, KEY_BADGES); }
+  await updateDayCounters();
+  const sb = await store.get(KEY_BADGES2);
+  if (sb && typeof sb === "object" && !Array.isArray(sb)) badgeLevels = sb;
+  else { badgeLevels = {}; badgeState().forEach(b=>{ if (b.lvl) badgeLevels[b.id] = b.lvl; }); store.set(badgeLevels, KEY_BADGES2); }
   render();
+  initHomeScreen();
+  renderInstall();
   showTab("today");
   if (!saved) openOb();
 })();
 </script>
 
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body>
 </html>
