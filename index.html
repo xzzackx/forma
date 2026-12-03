@@ -988,6 +988,15 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
         </div>
       </div>
 
+      <div class="card">
+        <p class="label">Перенос данных</p>
+        <p class="note" style="margin:0">Перенесите профиль, питание, тренировки и всё остальное между Telegram и приложением на рабочем столе: скопируйте данные в одном месте и вставьте в другом.</p>
+        <div class="btnrow">
+          <button class="btn" type="button" id="xferExport">Скопировать данные</button>
+          <button class="btn ghost" type="button" id="xferImport">Вставить данные</button>
+        </div>
+      </div>
+
       <div class="card" id="homeCard" hidden>
         <div class="prog-top"><p class="label">Иконка на рабочем столе</p><span class="status info" id="homeStatus"></span></div>
         <p class="note" style="margin:0">Приложение будет открываться с рабочего стола телефона одним касанием, без поиска бота. Данные останутся те же.</p>
@@ -3254,6 +3263,102 @@ function renderInstall(){
     <div class="row">${ios ? "" : `<button type="button" class="link" id="installGo">Установить</button>`}<button type="button" class="link" id="installHide" style="color:var(--muted)">Скрыть</button></div></div>`;
 }
 
+// ---------- Перенос данных между Telegram и приложением ----------
+// Формат: "FORMA1:" + base64 от JSON {v, at, from, data:{ключ: строка}}. Переносятся все ключи, начинающиеся с forma_.
+const XFER_PREFIX = "FORMA1:";
+function allKeys(){ return new Promise(res=>{
+  if (cloud()) { tg.CloudStorage.getKeys((err, keys)=>res(err ? [] : (keys||[]).filter(k=>k.startsWith("forma_")))); return; }
+  try { res(Object.keys(localStorage).filter(k=>k.startsWith("forma_"))); } catch(e){ res([]); }
+});}
+function getRawMany(keys){ return new Promise(res=>{
+  if (!keys.length) { res({}); return; }
+  if (cloud()) {
+    const out = {}, chunks = []; for (let i = 0; i < keys.length; i += 100) chunks.push(keys.slice(i, i+100));
+    let left = chunks.length;
+    chunks.forEach(ch=>tg.CloudStorage.getItems(ch, (err, vals)=>{ if (!err && vals) Object.assign(out, vals); if (--left === 0) res(out); }));
+    return;
+  }
+  const out = {}; try { keys.forEach(k=>{ const v = localStorage.getItem(k); if (v != null) out[k] = v; }); } catch(e){} res(out);
+});}
+function setRaw(key, val){ return new Promise(res=>{
+  if (cloud()) { tg.CloudStorage.setItem(key, val, err=>res(!err)); return; }
+  try { localStorage.setItem(key, val); res(true); } catch(e){ res(false); }
+});}
+function removeRaw(keys){ return new Promise(res=>{
+  if (!keys.length) { res(true); return; }
+  if (cloud()) { tg.CloudStorage.removeItems(keys, err=>res(!err)); return; }
+  try { keys.forEach(k=>localStorage.removeItem(k)); } catch(e){} res(true);
+});}
+const b64enc = str => btoa(unescape(encodeURIComponent(str)));
+const b64dec = str => decodeURIComponent(escape(atob(str)));
+function xferSummary(data){
+  const n = p => Object.keys(data).filter(k=>k.startsWith(p)).length;
+  let prof = null; try { prof = data.forma_profile_v1 ? JSON.parse(data.forma_profile_v1) : null; } catch(e){}
+  const rows = [];
+  if (prof) rows.push(`профиль (${prof.sex==="f" ? "женщина" : "мужчина"}, ${prof.age} лет, ${fmt1(prof.weight)} кг)`);
+  const wo = n("forma_wo_") - (data.forma_wo_active ? 1 : 0) - (data.forma_wo_exdone_v1 ? 1 : 0);
+  if (wo > 0) rows.push(`тренировок: ${wo}`);
+  if (n("forma_day_")) rows.push(`дней питания: ${n("forma_day_")}`);
+  try { const w = JSON.parse(data.forma_weight_v1 || "[]"); if (w.length) rows.push(`взвешиваний: ${w.length}`); } catch(e){}
+  if (n("forma_plan_") - (data.forma_plan_cur_v1 ? 1 : 0) > 0) rows.push(`планов: ${n("forma_plan_") - (data.forma_plan_cur_v1 ? 1 : 0)}`);
+  if (n("forma_tpl_")) rows.push(`шаблонов еды: ${n("forma_tpl_")}`);
+  if (data.forma_foods_v1) { try { const f = JSON.parse(data.forma_foods_v1); if (f.length) rows.push(`своих продуктов: ${f.length}`); } catch(e){} }
+  return rows;
+}
+async function exportData(){
+  const keys = await allKeys(), data = await getRawMany(keys);
+  const code = XFER_PREFIX + b64enc(JSON.stringify({v:1, at:new Date().toISOString(), from: tg ? "telegram" : "app", data}));
+  let copied = false;
+  try { await navigator.clipboard.writeText(code); copied = true; } catch(e){}
+  const rows = xferSummary(data);
+  sheetCtx = {view:"xferOut"};
+  sheetView("Ваши данные",
+    `${copied ? `<div class="scanok"><span><b>Скопировано!</b> Теперь откройте «Форму» на рабочем столе → Профиль → «Вставить данные».</span></div>` : `<p class="note" style="margin:0 0 8px">Скопируйте весь текст ниже: нажмите на поле, выделите всё и скопируйте. Потом откройте «Форму» на рабочем столе → Профиль → «Вставить данные».</p>`}
+     <p class="note">Что внутри: ${rows.length ? rows.join(", ") : "пока почти ничего"}.</p>
+     <textarea class="note-in" id="xferOut" rows="5" readonly style="font-size:11px;word-break:break-all">${code}</textarea>
+     <p class="note">В этом тексте все ваши записи. Не отправляйте его посторонним.</p>`,
+    `<button class="btn" type="button" id="xferCopyAgain">Скопировать ещё раз</button>`);
+  openSheet(); haptic("medium");
+  if (!copied) setTimeout(()=>{ try { $("xferOut").focus(); $("xferOut").select(); } catch(e){} }, 300);
+}
+function viewImport(){
+  sheetCtx = {view:"xferIn", parsed:null};
+  sheetView("Вставить данные",
+    `<p class="note" style="margin:0 0 8px">Вставьте сюда текст, который скопировали кнопкой «Скопировать данные» в другом месте.</p>
+     <textarea class="note-in" id="xferIn" rows="5" placeholder="FORMA1:…" style="font-size:12px;word-break:break-all"></textarea>
+     <div id="xferInfo"></div>`,
+    `<button class="btn" type="button" id="xferApply" disabled>Загрузить</button>`);
+  openSheet(); haptic();
+  if (navigator.clipboard && navigator.clipboard.readText) {} // чтение буфера в мини-приложении не гарантируется, поэтому вставка вручную
+}
+function parseImport(){
+  const raw = ($("xferIn").value || "").trim().replace(/\s+/g, "");
+  let parsed = null, err = "";
+  if (raw) {
+    if (!raw.startsWith(XFER_PREFIX)) err = "Это не похоже на данные «Формы». Скопируйте текст целиком, он начинается с FORMA1:";
+    else { try { parsed = JSON.parse(b64dec(raw.slice(XFER_PREFIX.length))); if (!parsed || typeof parsed.data !== "object") throw 0; } catch(e){ err = "Текст повреждён или скопирован не полностью. Скопируйте его ещё раз целиком."; parsed = null; } }
+  }
+  sheetCtx.parsed = parsed;
+  $("xferApply").disabled = !parsed;
+  if (!raw) { $("xferInfo").innerHTML = ""; return; }
+  if (err) { $("xferInfo").innerHTML = `<p class="err">${esc(err)}</p>`; return; }
+  const rows = xferSummary(parsed.data);
+  $("xferInfo").innerHTML = `<div class="plancalc">Найдено: <b>${esc(rows.join(", ") || "почти пусто")}</b>.<br><span style="color:var(--muted)">Скопировано ${new Date(parsed.at).toLocaleString("ru-RU",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})}${parsed.from==="telegram" ? " в Telegram" : ""}.</span></div>
+    <div class="warnbox">Данные на этом устройстве будут заменены этими.</div>`;
+}
+async function applyImport(){
+  const p = sheetCtx.parsed; if (!p) return;
+  $("xferApply").disabled = true; $("xferApply").textContent = "Загружаю…";
+  const old = await allKeys();
+  await removeRaw(old.filter(k=>!(k in p.data)));
+  let ok = true;
+  for (const [k, v] of Object.entries(p.data)) { if (typeof v === "string" && k.startsWith("forma_")) ok = (await setRaw(k, v)) && ok; }
+  try { localStorage.setItem("forma_install_hide", "1"); } catch(e){}
+  if (!ok) { toast("Часть данных не сохранилась. Попробуйте ещё раз"); $("xferApply").disabled = false; $("xferApply").textContent = "Загрузить"; return; }
+  toast("Данные перенесены"); haptic("medium");
+  setTimeout(()=>location.reload(), 700);
+}
+
 // ---------- Вкладки ----------
 const TABS = ["today","food","train","plans","profile"];
 function showTab(t){
@@ -3313,6 +3418,10 @@ document.addEventListener("click", e=>{
   if (b.id==="adaptToggle"){ toggleAdapt(); return; }
   if (b.id==="installGo"){ if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(()=>{ installPrompt = null; renderInstall(); }); } return; }
   if (b.id==="installHide"){ try { localStorage.setItem("forma_install_hide","1"); } catch(e){} renderInstall(); return; }
+  if (b.id==="xferExport"){ exportData(); return; }
+  if (b.id==="xferCopyAgain"){ const t = $("xferOut"); try { navigator.clipboard.writeText(t.value).then(()=>toast("Скопировано"), ()=>{ t.focus(); t.select(); toast("Выделите текст и скопируйте"); }); } catch(e){ t.focus(); t.select(); } return; }
+  if (b.id==="xferImport"){ viewImport(); return; }
+  if (b.id==="xferApply"){ applyImport(); return; }
   if (b.id==="homeAdd"){ try { tg.addToHomeScreen(); } catch(e){ toast("Эта версия Telegram пока не умеет добавлять иконку"); } return; }
   if (b.id==="streakChip"){
     const st = currentStreak(), best = bestStreak();
@@ -3530,6 +3639,7 @@ document.addEventListener("keydown", e=>{
 document.addEventListener("input", e=>{
   const id = e.target.id, v = parseFloat(e.target.value);
   if (id==="q"){ sheetCtx.q = e.target.value; renderProdList(); return; }
+  if (id==="xferIn"){ parseImport(); return; }
   if (id==="plW"){ sheetCtx.w = isNaN(v) ? 0 : v; renderPlates(); return; }
   if (id==="grams"){ updatePreview(); return; }
   if (id==="tplName"){ tplDraft.name = e.target.value; return; }
