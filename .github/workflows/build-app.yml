@@ -34,7 +34,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon || (echo "Повторная попытка через минуту" && sleep 60 && ./gradlew assembleDebug --no-daemon)
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Forma.apk"
       - uses: actions/upload-artifact@v4
         with:
@@ -43,6 +43,9 @@ jobs:
 
   ios:
     name: iPhone (.ipa)
+    # Облачные Mac для этого аккаунта сейчас не выделяются, поэтому iPhone собираем только по ручному запуску
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    timeout-minutes: 45
     runs-on: macos-latest
     defaults:
       run:
@@ -75,7 +78,7 @@ jobs:
   release:
     name: Выпуск
     needs: [android, ios]
-    if: ${{ always() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
+    if: ${{ !cancelled() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
