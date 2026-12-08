@@ -1005,7 +1005,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
 
       <button class="btn" id="saveBtn" type="button">Сохранить</button>
       <button class="link" type="button" id="obAgain" style="align-self:center;color:var(--muted)">Пройти знакомство заново</button>
-      <p class="note" style="text-align:center;margin:0">Форма · версия 2.4</p>
+      <p class="note" style="text-align:center;margin:0">Форма · версия 2.5</p>
     </div>
   </section>
 </div>
@@ -3752,6 +3752,6 @@ document.addEventListener("input", e=>{
 })();
 </script>
 
-<script>if ("serviceWorker" in navigator && location.protocol === "https:") { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !done) { done = true; location.reload(); } }); navigator.serviceWorker.register("sw.js", {updateViaCache: "none"}).then(r => r.update()).catch(()=>{}); }</script>
+<script>(function(){ if (!("serviceWorker" in navigator) || location.protocol !== "https:") return; let loads = []; try { loads = JSON.parse(sessionStorage.getItem("forma_loads") || "[]").filter(t => Date.now() - t < 20000); loads.push(Date.now()); sessionStorage.setItem("forma_loads", JSON.stringify(loads)); } catch(e){} if (loads.length >= 3) { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{}); return; } navigator.serviceWorker.register("sw.js").catch(()=>{}); })();</script>
 </body>
 </html>
