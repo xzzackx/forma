@@ -791,6 +791,16 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
 .installcard p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
 .installcard .row{display:flex;gap:14px;margin-top:8px}
 .installcard svg{width:15px;height:15px;vertical-align:-2px}
+
+/* Штрихкод и база товаров */
+.reader{width:100%;min-height:220px;border-radius:18px;overflow:hidden;background:#05070B;position:relative;margin-top:2px}
+.reader video{width:100%!important;display:block;object-fit:cover}
+.readerph{min-height:220px;display:grid;place-content:center;text-align:center;color:#AEB6C4;padding:20px;font-size:14px}
+.readerph .spin{margin-bottom:10px}
+.onlinebtn{display:flex;flex-direction:column;gap:3px;width:100%;text-align:left;margin-top:12px;padding:13px 14px;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--fg)}
+.onlinebtn b{font-size:14.5px;color:var(--accent)}
+.onlinebtn span{font-size:12px;color:var(--muted)}
+.onlinehead{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1005,7 +1015,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
 
       <button class="btn" id="saveBtn" type="button">Сохранить</button>
       <button class="link" type="button" id="obAgain" style="align-self:center;color:var(--muted)">Пройти знакомство заново</button>
-      <p class="note" style="text-align:center;margin:0">Форма · версия 2.5</p>
+      <p class="note" style="text-align:center;margin:0">Форма · версия 2.6</p>
     </div>
   </section>
 </div>
@@ -1053,6 +1063,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
   <div class="body" id="sheetBody"></div>
   <div class="foot" id="sheetFoot"></div>
 </div>
+<input type="file" id="bcFile" accept="image/*" capture="environment" hidden>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="prpop" id="prpop" role="status" aria-live="polite"><span class="md"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg></span><div><small>Новый рекорд</small><b id="prpopText"></b></div></div>
@@ -1252,8 +1263,268 @@ const BASE = [
   ["Огурец",15,0.7,0.1,3.6],["Помидор",18,0.9,0.2,3.9],["Брокколи",34,2.8,0.4,6.6],
   ["Листовой салат",15,1.4,0.2,2.9],["Авокадо",160,2,14.7,8.5],["Грецкие орехи",654,15.2,65.2,13.7],
   ["Миндаль",579,21,50,22],["Арахисовая паста",588,25,50,20],["Оливковое масло",884,0,100,0],
-  ["Сливочное масло",717,0.9,81,0.1],["Мёд",304,0.3,0,82],["Сахар",399,0,0,99.8],["Тёмный шоколад 70%",598,7.8,42.6,45.9]
-].map(([n,k,p,f,c],i)=>({id:"b"+i,n,k,p,f,c}));
+  ["Сливочное масло",717,0.9,81,0.1],["Мёд",304,0.3,0,82],["Сахар",399,0,0,99.8],["Тёмный шоколад 70%",598,7.8,42.6,45.9],
+  // добавлено в версии 2.6
+  ["Куриное бедро с кожей", 211, 17, 15.5, 0, "курица окорочок"],
+  ["Куриные голени", 158, 18, 9.5, 0, "курица ножки"],
+  ["Куриные крылья", 191, 17.5, 12.8, 0, "курица крылышки"],
+  ["Куриный фарш", 143, 17.4, 8.1, 0, "курица"],
+  ["Куриная печень", 119, 16.9, 4.8, 0.7, "курица субпродукты"],
+  ["Куриные сердечки", 153, 15.8, 10.3, 0.8, "курица субпродукты"],
+  ["Куриные желудки", 94, 17.7, 2.1, 0.6, "курица пупки субпродукты"],
+  ["Индейка, бедро", 144, 19, 7.5, 0, "индюшка"],
+  ["Фарш из индейки", 150, 18.7, 8.3, 0, "индюшка"],
+  ["Говяжий фарш 15%", 215, 18.6, 15, 0, "говядина фарш"],
+  ["Говяжий фарш 5%", 137, 21.4, 5, 0, "говядина фарш нежирный"],
+  ["Говядина, вырезка", 152, 20, 8, 0, "говядина мясо"],
+  ["Стейк рибай", 260, 18, 21, 0, "говядина стейк"],
+  ["Телятина", 97, 19.7, 1.2, 0, "мясо"],
+  ["Говяжья печень", 135, 20.4, 3.6, 3.9, "печень субпродукты"],
+  ["Говяжий язык", 173, 16, 12.1, 2.2, "субпродукты"],
+  ["Тушёнка говяжья", 220, 15, 17, 0.5, "консервы говядина"],
+  ["Свиная шея", 267, 16, 22, 0, "свинина шейка"],
+  ["Свиная вырезка", 120, 21, 3.5, 0, "свинина филе"],
+  ["Свиные рёбра", 321, 15.2, 29, 0, "свинина ребра"],
+  ["Свиной фарш", 263, 17, 21, 0, "свинина фарш"],
+  ["Бекон", 417, 13, 40, 1, "свинина"],
+  ["Сало", 797, 2.4, 89, 0, "свинина"],
+  ["Баранина", 209, 16.3, 15.3, 0, "мясо ягнёнок"],
+  ["Кролик", 183, 21, 11, 0, "мясо крольчатина"],
+  ["Утка", 337, 16, 30, 0, "птица"],
+  ["Колбаса варёная (докторская)", 257, 12.8, 22.2, 1.5, "колбаса"],
+  ["Колбаса сервелат", 450, 24, 39, 0, "колбаса копчёная"],
+  ["Сосиски", 266, 11, 24, 1.6, "сосиска"],
+  ["Ветчина", 200, 15, 15, 1.5, "нарезка"],
+  ["Куриная грудка копчёная", 117, 22, 3, 0.5, "курица"],
+  ["Лосось слабосолёный", 202, 22.5, 12.5, 0, "сёмга форель красная рыба"],
+  ["Горбуша", 140, 20.5, 6.5, 0, "рыба красная"],
+  ["Кета", 127, 19, 5.6, 0, "рыба красная"],
+  ["Форель", 141, 19.9, 6.2, 0, "рыба красная"],
+  ["Скумбрия", 205, 18.6, 13.9, 0, "рыба"],
+  ["Скумбрия копчёная", 221, 20.7, 15.5, 0, "рыба"],
+  ["Сельдь солёная", 217, 19.8, 15.4, 0, "селёдка рыба"],
+  ["Минтай", 72, 15.9, 0.9, 0, "рыба белая"],
+  ["Хек", 86, 16.6, 2.2, 0, "рыба белая"],
+  ["Тилапия", 96, 20.1, 1.7, 0, "рыба белая"],
+  ["Дорадо", 96, 18, 3, 0, "рыба"],
+  ["Сибас", 97, 18.4, 2, 0, "рыба"],
+  ["Тунец свежий", 109, 24.4, 0.5, 0, "рыба"],
+  ["Тунец в масле", 198, 29, 8, 0, "консервы рыба"],
+  ["Креветки варёные", 99, 24, 0.3, 0.2, "морепродукты"],
+  ["Кальмар", 92, 15.6, 1.4, 3.1, "морепродукты"],
+  ["Мидии", 86, 11.9, 2.2, 3.7, "морепродукты"],
+  ["Крабовые палочки", 73, 6, 1, 10, "сурими"],
+  ["Икра красная", 245, 31.6, 13.8, 0, "икра"],
+  ["Шпроты в масле", 363, 17.4, 32.4, 0.4, "консервы рыба"],
+  ["Сардины в масле", 208, 24.6, 11.5, 0, "консервы рыба"],
+  ["Печень трески", 613, 4.2, 65.7, 1.2, "консервы"],
+  ["Перепелиные яйца", 168, 11.9, 13.1, 0.6, "яйцо"],
+  ["Яичный желток", 322, 15.9, 26.5, 3.6, "яйцо"],
+  ["Творог 9%", 159, 16.7, 9, 2, "творог"],
+  ["Творог 2%", 103, 18, 2, 3.3, "творог"],
+  ["Творог зернёный", 102, 12.7, 5, 1.5, "творог зерненый"],
+  ["Сырок глазированный", 407, 8.5, 27.8, 32, "творожный сырок десерт"],
+  ["Молоко 3,2%", 60, 2.9, 3.2, 4.7, "молоко"],
+  ["Молоко 1,5%", 45, 2.8, 1.5, 4.7, "молоко"],
+  ["Молоко обезжиренное", 32, 3, 0.1, 4.9, "молоко"],
+  ["Кефир 2,5%", 51, 2.8, 2.5, 4, "кефир"],
+  ["Ряженка 4%", 67, 2.8, 4, 4.2, "ряженка"],
+  ["Йогурт натуральный 2,5%", 62, 4, 2.5, 6, "йогурт"],
+  ["Йогурт фруктовый", 85, 3, 2.5, 13, "йогурт"],
+  ["Скир", 63, 11, 0.2, 4, "йогурт исландский"],
+  ["Сметана 15%", 158, 2.6, 15, 3, "сметана"],
+  ["Сметана 20%", 206, 2.5, 20, 3.4, "сметана"],
+  ["Сливки 10%", 118, 3, 10, 4, "сливки"],
+  ["Сливки 33%", 322, 2.2, 33, 3.2, "сливки"],
+  ["Сливочное масло 72,5%", 661, 0.8, 72.5, 1.3, "масло"],
+  ["Сыр Российский", 360, 23.2, 29.5, 0, "сыр"],
+  ["Пармезан", 392, 35.8, 25.8, 3.2, "сыр"],
+  ["Фета", 264, 14.2, 21.3, 4.1, "сыр"],
+  ["Брынза", 260, 17.9, 20.1, 0, "сыр"],
+  ["Адыгейский сыр", 240, 19.8, 16, 1.5, "сыр"],
+  ["Гауда", 356, 25, 27.4, 2.2, "сыр"],
+  ["Чеддер", 403, 24.9, 33.1, 1.3, "сыр"],
+  ["Камамбер", 300, 19.8, 24.3, 0.5, "сыр"],
+  ["Сыр плавленый", 267, 10, 23, 5, "сыр"],
+  ["Сыр творожный", 227, 6, 21, 3.5, "сыр сливочный крем"],
+  ["Рикотта", 174, 11.3, 13, 3, "сыр"],
+  ["Сгущённое молоко", 320, 7.2, 8.5, 56, "сгущенка"],
+  ["Мороженое пломбир", 232, 3.2, 15, 20.8, "мороженое"],
+  ["Миндальное молоко", 24, 0.5, 1.1, 3, "растительное молоко"],
+  ["Овсяное молоко", 46, 1, 1.5, 6.7, "растительное молоко"],
+  ["Казеиновый протеин", 360, 80, 1.5, 6, "протеин казеин"],
+  ["Гейнер", 390, 20, 3, 70, "спортпит"],
+  ["Протеиновый батончик", 350, 30, 12, 35, "батончик спортпит"],
+  ["Булгур сухой", 342, 12.3, 1.3, 76, "крупа"],
+  ["Киноа сухая", 368, 14.1, 6.1, 64.2, "крупа кинва"],
+  ["Пшено сухое", 342, 11.5, 3.3, 66.5, "крупа пшенка"],
+  ["Перловка сухая", 320, 9.3, 1.1, 66.9, "крупа перловая"],
+  ["Рис бурый сухой", 370, 7.9, 2.9, 77.2, "рис крупа"],
+  ["Рис басмати сухой", 351, 8.9, 0.5, 77, "рис крупа"],
+  ["Манка сухая", 333, 10.3, 1, 70.6, "крупа манная"],
+  ["Кус-кус сухой", 376, 12.8, 0.6, 77.4, "крупа кускус"],
+  ["Чечевица сухая", 352, 24.6, 1.1, 63.4, "бобовые"],
+  ["Нут сухой", 378, 20.5, 6, 63, "бобовые"],
+  ["Фасоль сухая", 333, 23.6, 0.8, 60, "бобовые"],
+  ["Горох сухой", 298, 20.5, 2, 49.5, "бобовые"],
+  ["Спагетти цельнозерновые сухие", 348, 13, 2.5, 68, "макароны паста"],
+  ["Лапша рисовая сухая", 364, 6, 0.6, 80, "лапша"],
+  ["Лапша гречневая (соба)", 336, 14, 0.7, 74, "лапша"],
+  ["Лапша быстрого приготовления", 450, 9.6, 20, 58, "доширак роллтон"],
+  ["Кукурузные хлопья", 360, 7.5, 0.4, 84, "завтрак хлопья"],
+  ["Гранола", 470, 10, 20, 64, "мюсли завтрак"],
+  ["Мюсли", 352, 8, 6, 68, "завтрак"],
+  ["Хлебцы цельнозерновые", 330, 11, 2.5, 62, "хлебцы"],
+  ["Рисовые хлебцы", 387, 8, 2.8, 81, "хлебцы"],
+  ["Лаваш тонкий", 275, 9.1, 1.2, 56, "хлеб"],
+  ["Тортилья пшеничная", 310, 8, 8, 51, "лепёшка хлеб"],
+  ["Батон", 264, 7.5, 2.9, 51, "хлеб белый"],
+  ["Хлеб ржаной", 210, 6.6, 1.2, 42, "хлеб бородинский"],
+  ["Булочка для бургера", 280, 9, 4.3, 50, "хлеб"],
+  ["Мука пшеничная", 334, 10.3, 1.1, 70, "мука"],
+  ["Попкорн", 387, 13, 4.5, 78, "снеки"],
+  ["Картофель", 77, 2, 0.1, 17, "картошка"],
+  ["Картофельное пюре", 106, 2, 4.2, 14.7, "картошка пюре"],
+  ["Картофель фри", 312, 3.4, 15, 41, "картошка фастфуд"],
+  ["Морковь", 41, 0.9, 0.2, 9.6, "овощи"],
+  ["Свёкла", 43, 1.6, 0.2, 9.6, "овощи свекла"],
+  ["Капуста белокочанная", 25, 1.3, 0.1, 5.8, "овощи"],
+  ["Капуста цветная", 25, 1.9, 0.3, 5, "овощи"],
+  ["Капуста брюссельская", 43, 3.4, 0.3, 9, "овощи"],
+  ["Капуста пекинская", 16, 1.2, 0.2, 3.2, "овощи"],
+  ["Капуста квашеная", 19, 0.9, 0.1, 4.3, "овощи"],
+  ["Кабачок", 17, 1.2, 0.3, 3.1, "овощи цукини"],
+  ["Баклажан", 25, 1, 0.2, 5.9, "овощи"],
+  ["Перец болгарский", 27, 1, 0.3, 6, "овощи сладкий перец"],
+  ["Лук репчатый", 40, 1.1, 0.1, 9.3, "овощи"],
+  ["Лук зелёный", 32, 1.8, 0.2, 7.3, "зелень"],
+  ["Чеснок", 149, 6.4, 0.5, 33, "овощи"],
+  ["Шпинат", 23, 2.9, 0.4, 3.6, "зелень"],
+  ["Руккола", 25, 2.6, 0.7, 3.7, "зелень салат"],
+  ["Сельдерей", 16, 0.7, 0.2, 3, "овощи"],
+  ["Зелень (укроп, петрушка)", 40, 3, 0.5, 6, "зелень"],
+  ["Тыква", 26, 1, 0.1, 6.5, "овощи"],
+  ["Кукуруза консервированная", 81, 2.6, 1, 15.6, "консервы овощи"],
+  ["Горошек зелёный консервированный", 69, 4.4, 0.4, 12, "консервы горох"],
+  ["Фасоль стручковая", 31, 1.8, 0.2, 7, "овощи"],
+  ["Шампиньоны", 22, 3.1, 0.3, 3.3, "грибы"],
+  ["Вёшенки", 33, 3.3, 0.4, 6.1, "грибы"],
+  ["Огурцы солёные", 11, 0.8, 0.1, 1.7, "соленья"],
+  ["Оливки", 115, 0.8, 10.7, 6, "маслины"],
+  ["Редис", 16, 0.7, 0.1, 3.4, "овощи"],
+  ["Спаржа", 20, 2.2, 0.1, 3.9, "овощи"],
+  ["Овощная смесь замороженная", 60, 2.9, 0.4, 11, "овощи заморозка"],
+  ["Груша", 57, 0.4, 0.1, 15.2, "фрукты"],
+  ["Мандарин", 53, 0.8, 0.3, 13.3, "фрукты"],
+  ["Грейпфрут", 42, 0.8, 0.1, 10.7, "фрукты"],
+  ["Лимон", 29, 1.1, 0.3, 9.3, "фрукты"],
+  ["Киви", 61, 1.1, 0.5, 14.7, "фрукты"],
+  ["Ананас", 50, 0.5, 0.1, 13.1, "фрукты"],
+  ["Манго", 60, 0.8, 0.4, 15, "фрукты"],
+  ["Виноград", 69, 0.7, 0.2, 18.1, "фрукты"],
+  ["Персик", 39, 0.9, 0.3, 9.5, "фрукты"],
+  ["Абрикос", 48, 1.4, 0.4, 11.1, "фрукты"],
+  ["Слива", 46, 0.7, 0.3, 11.4, "фрукты"],
+  ["Хурма", 70, 0.6, 0.2, 18.6, "фрукты"],
+  ["Гранат", 83, 1.7, 1.2, 18.7, "фрукты"],
+  ["Арбуз", 30, 0.6, 0.2, 7.6, "ягоды"],
+  ["Дыня", 34, 0.8, 0.2, 8.2, "фрукты"],
+  ["Клубника", 32, 0.7, 0.3, 7.7, "ягоды"],
+  ["Малина", 52, 1.2, 0.7, 11.9, "ягоды"],
+  ["Вишня", 50, 1, 0.3, 12.2, "ягоды"],
+  ["Черешня", 63, 1.1, 0.2, 16, "ягоды"],
+  ["Изюм", 299, 3.1, 0.5, 79, "сухофрукты"],
+  ["Курага", 241, 3.4, 0.5, 62.6, "сухофрукты"],
+  ["Финики", 282, 2.5, 0.4, 75, "сухофрукты"],
+  ["Чернослив", 240, 2.2, 0.4, 63.9, "сухофрукты"],
+  ["Инжир сушёный", 249, 3.3, 0.9, 63.9, "сухофрукты"],
+  ["Кешью", 553, 18.2, 43.9, 30.2, "орехи"],
+  ["Фундук", 628, 15, 60.8, 16.7, "орехи лесной"],
+  ["Арахис", 567, 25.8, 49.2, 16.1, "орехи"],
+  ["Фисташки", 560, 20.2, 45.3, 27.2, "орехи"],
+  ["Кедровые орехи", 673, 13.7, 68.4, 13.1, "орехи"],
+  ["Бразильский орех", 659, 14.3, 67.1, 11.7, "орехи"],
+  ["Семечки подсолнечника", 584, 20.8, 51.5, 20, "семена"],
+  ["Тыквенные семечки", 559, 30.2, 49, 10.7, "семена"],
+  ["Семена чиа", 486, 16.5, 30.7, 42.1, "семена"],
+  ["Семена льна", 534, 18.3, 42.2, 28.9, "семена"],
+  ["Кунжут", 573, 17.7, 49.7, 23.4, "семена"],
+  ["Кокосовая стружка", 660, 6.9, 64.5, 23.7, "кокос"],
+  ["Подсолнечное масло", 899, 0, 99.9, 0, "масло растительное"],
+  ["Кокосовое масло", 892, 0, 99, 0, "масло"],
+  ["Льняное масло", 898, 0, 99.8, 0, "масло"],
+  ["Майонез 67%", 627, 0.4, 67, 3.9, "соус"],
+  ["Майонез лёгкий 30%", 300, 0.4, 30, 6.5, "соус"],
+  ["Кетчуп", 112, 1.7, 0.1, 26, "соус"],
+  ["Соевый соус", 53, 8.1, 0.6, 4.9, "соус"],
+  ["Горчица", 155, 9, 11, 5, "соус"],
+  ["Соус терияки", 89, 5.9, 0, 15.6, "соус"],
+  ["Соус барбекю", 172, 0.8, 0.6, 41, "соус"],
+  ["Хумус", 166, 7.9, 9.6, 14.3, "паста нут"],
+  ["Томатная паста", 82, 4.3, 0.5, 19, "соус"],
+  ["Варенье", 263, 0.4, 0.1, 68, "джем сладкое"],
+  ["Молочный шоколад", 535, 7.7, 29.7, 59.4, "шоколад"],
+  ["Белый шоколад", 539, 5.9, 32.1, 59.2, "шоколад"],
+  ["Шоколадная паста (Nutella)", 539, 6.3, 30.9, 57.5, "нутелла сладкое"],
+  ["Шоколадный батончик с нугой и арахисом", 488, 8.6, 23.9, 60.5, "сникерс snickers"],
+  ["Печенье овсяное", 437, 6.5, 14.4, 71.8, "печенье"],
+  ["Печенье затяжное", 417, 7.5, 11.8, 74.4, "печенье мария"],
+  ["Пряники", 350, 5.5, 5, 71, "сладкое"],
+  ["Вафли", 525, 5, 30, 60, "сладкое"],
+  ["Зефир", 326, 0.8, 0.1, 79.8, "сладкое"],
+  ["Мармелад", 321, 0.1, 0, 79.4, "сладкое"],
+  ["Халва", 516, 11.6, 29.7, 54, "сладкое"],
+  ["Круассан", 406, 8.2, 21, 45.8, "выпечка"],
+  ["Пончик", 452, 5, 25, 51, "выпечка"],
+  ["Чизкейк", 321, 5.5, 22.5, 25.5, "десерт торт"],
+  ["Чипсы картофельные", 536, 7, 34.6, 53, "снеки"],
+  ["Апельсиновый сок", 45, 0.7, 0.2, 10.4, "сок"],
+  ["Яблочный сок", 46, 0.1, 0.1, 11.3, "сок"],
+  ["Кола", 42, 0, 0, 10.6, "газировка кока"],
+  ["Кола без сахара", 0.4, 0, 0, 0, "газировка зеро"],
+  ["Энергетик", 45, 0, 0, 11, "напиток"],
+  ["Изотоник", 24, 0, 0, 6, "напиток спортивный"],
+  ["Квас", 27, 0.2, 0, 5.2, "напиток"],
+  ["Капучино", 48, 2.6, 2.6, 4, "кофе"],
+  ["Латте", 50, 2.8, 2.6, 4.3, "кофе"],
+  ["Кофе чёрный", 2, 0.1, 0, 0, "кофе американо эспрессо"],
+  ["Чай без сахара", 1, 0, 0, 0.2, "чай"],
+  ["Пиво светлое", 43, 0.5, 0, 3.6, "алкоголь"],
+  ["Вино сухое", 85, 0.1, 0, 2.6, "алкоголь"],
+  ["Водка", 235, 0, 0, 0.1, "алкоголь"],
+  ["Борщ", 50, 2.5, 2.2, 5.5, "суп"],
+  ["Щи", 32, 1.8, 1.6, 3, "суп"],
+  ["Куриный суп с лапшой", 45, 3.2, 1.2, 5.5, "суп"],
+  ["Солянка", 69, 5.3, 4.5, 2.3, "суп"],
+  ["Окрошка на кефире", 52, 3, 2, 5.5, "суп"],
+  ["Плов", 190, 7.5, 8, 22, "блюдо рис"],
+  ["Пельмени", 248, 11.9, 12.4, 23, "блюдо"],
+  ["Вареники с картошкой", 147, 4.4, 2.8, 26, "блюдо"],
+  ["Вареники с творогом", 200, 10, 5, 29, "блюдо"],
+  ["Блины", 233, 6.1, 12.3, 26, "блинчики"],
+  ["Сырники", 220, 15, 9, 20, "завтрак"],
+  ["Омлет", 184, 9.6, 15.4, 1.9, "яйца завтрак"],
+  ["Яичница", 196, 13.6, 15, 0.8, "яйца завтрак глазунья"],
+  ["Голубцы", 127, 7, 7.5, 8, "блюдо"],
+  ["Котлета куриная", 195, 18, 11, 6, "блюдо"],
+  ["Котлета говяжья", 262, 16, 18, 9, "блюдо"],
+  ["Салат Оливье", 198, 5.5, 16.5, 7, "салат"],
+  ["Салат Цезарь с курицей", 190, 10, 14, 6, "салат"],
+  ["Винегрет", 76, 1.6, 4.6, 7.5, "салат"],
+  ["Греческий салат", 120, 3.4, 10, 4, "салат"],
+  ["Салат из свежих овощей с маслом", 75, 1, 5.5, 5, "салат"],
+  ["Шаурма с курицей", 214, 10, 10, 21, "фастфуд шаверма"],
+  ["Пицца Маргарита", 266, 11, 10, 33, "фастфуд"],
+  ["Пицца пепперони", 298, 12, 13, 34, "фастфуд"],
+  ["Чизбургер", 263, 13, 12, 26, "фастфуд бургер"],
+  ["Наггетсы", 296, 15, 18, 17, "фастфуд курица"],
+  ["Хот-дог", 290, 10, 17, 24, "фастфуд"],
+  ["Роллы Филадельфия", 176, 7.5, 6, 23, "суши"],
+  ["Лазанья", 133, 8, 5.5, 13, "паста"],
+  ["Паста карбонара", 230, 9, 11, 23, "макароны"]
+].map(([n,k,p,f,c,t],i)=>({id:"b"+i,n,k,p,f,c,t:t||""}));
+const OLD_TAGS = {"Куриная грудка": "курица филе", "Куриное бедро без кожи": "курица", "Филе индейки": "индюшка грудка", "Говядина постная": "мясо", "Свинина постная": "мясо", "Лосось": "сёмга рыба красная", "Тунец в собственном соку": "консервы рыба", "Треска": "рыба белая", "Яйцо куриное": "яйца", "Яичный белок": "яйца", "Сывороточный протеин": "протеин спортпит", "Овсяные хлопья": "овсянка геркулес", "Гречка сухая": "крупа гречневая", "Гречка варёная": "крупа гречневая", "Рис белый сухой": "крупа", "Рис варёный": "крупа", "Макароны сухие": "паста спагетти", "Макароны варёные": "паста спагетти", "Хлеб цельнозерновой": "хлеб", "Хлеб белый": "хлеб", "Картофель варёный": "картошка", "Батат": "сладкий картофель", "Фасоль варёная": "бобовые", "Чечевица варёная": "бобовые", "Нут варёный": "бобовые", "Огурец": "овощи", "Помидор": "томат овощи черри", "Брокколи": "овощи капуста", "Листовой салат": "зелень", "Грецкие орехи": "орехи", "Миндаль": "орехи", "Арахисовая паста": "арахисовое масло", "Тёмный шоколад 70%": "горький шоколад", "Греческий йогурт 2%": "йогурт", "Моцарелла": "сыр", "Сыр твёрдый": "сыр"};
+BASE.forEach(x=>{ if (!x.t && OLD_TAGS[x.n]) x.t = OLD_TAGS[x.n]; });
 
 const MEALS = [["b","Завтрак","M4 14a8 8 0 0 0 16 0zM8 10V8M12 10V6M16 10V8"],["l","Обед","M3 12h18M5 12a7 7 0 0 0 14 0M12 5v2"],
   ["d","Ужин","M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"],["s","Перекус","M12 7c-3-3-8-1-8 4 0 5 4 10 8 9 4 1 8-4 8-9 0-5-5-7-8-4zM12 7c0-2 1-4 3-4"]];
@@ -1366,6 +1637,7 @@ function openSheet(){
   if (tg) { try { tg.MainButton.hide(); tg.BackButton.show(); } catch(e){} }
 }
 function closeSheet(){
+  stopScanner();
   $("scrim").classList.remove("show"); $("sheet").classList.remove("show");
   setTimeout(()=>{ $("scrim").hidden = true; $("sheet").hidden = true; }, 250);
   const woOpen = !$("wo").hidden;
@@ -1380,6 +1652,7 @@ function sheetView(title, body, foot, back){
 
 // Список продуктов
 function viewPicker(){
+  stopScanner();
   sheetCtx.view = "picker";
   const forTpl = sheetCtx.mode === "tpl";
   if (forTpl && sheetCtx.filter === "tpl") sheetCtx.filter = "all";
@@ -1412,12 +1685,12 @@ function renderProdList(){
   let list = allFoods();
   if (f==="fav") list = list.filter(x=>favs.includes(x.id));
   if (f==="mine") list = myFoods;
-  if (q) list = list.filter(x=>x.n.toLowerCase().includes(q));
-  const emptyMsg = f==="fav" ? "Отметьте продукты звёздочкой, и они появятся здесь." : f==="mine" ? "Своих продуктов пока нет. Создайте первый кнопкой ниже." : "Ничего не нашлось. Создайте свой продукт кнопкой ниже.";
-  $("prodList").innerHTML = list.length ? list.map(x=>`<div class="prod">
-      <button type="button" class="pick" data-pick="${x.id}"><b>${esc(x.n)}</b><span>${fmt(x.k)} ккал · Б ${r1(x.p)} · Ж ${r1(x.f)} · У ${r1(x.c)} на 100 г</span></button>
+  if (q) list = list.map(x=>({x, s:matchScore(x, q)})).filter(r=>r.s >= 0).sort((a,b)=>b.s - a.s).map(r=>r.x);
+  const emptyMsg = f==="fav" ? "Отметьте продукты звёздочкой, и они появятся здесь." : f==="mine" ? "Своих продуктов пока нет. Создайте первый кнопкой ниже или отсканируйте штрихкод." : "Во встроенной базе такого нет. Поищите среди товаров магазинов ниже или создайте свой продукт.";
+  $("prodList").innerHTML = (list.length ? list.map(x=>`<div class="prod">
+      <button type="button" class="pick" data-pick="${x.id}"><b>${esc(x.n)}</b><span>${fmt(x.k)} ккал · Б ${r1(x.p)} · Ж ${r1(x.f)} · У ${r1(x.c)} на 100 г${x.bc ? " · штрихкод" : ""}</span></button>
       <button type="button" class="star" data-fav="${x.id}" aria-pressed="${favs.includes(x.id)}" aria-label="В избранное">${ICON_STAR}</button></div>`).join("")
-    : `<p class="empty">${emptyMsg}</p>`;
+    : `<p class="empty">${emptyMsg}</p>`) + (f==="all" && q.length >= 2 ? `<div id="online">${onlineBlock(q)}</div>` : "");
 }
 
 // Граммовка
@@ -1469,9 +1742,9 @@ async function confirmAmount(){
 // Свой продукт
 function viewNewFood(pre){
   sheetCtx.view = "new";
+  sheetCtx.newBc = pre && pre.bc || null;
   sheetView("Свой продукт",
-    `${pre ? `<div class="scanok"><span>Распознано по фото${pre.converted ? ", пересчитано на 100 г" : ""}. Проверьте цифры с упаковкой перед сохранением.${pre.note ? " " + esc(pre.note) : ""}</span></div>`
-          : scanButton("Заполнить по фото этикетки")}
+    `${pre && pre.bc ? `<div class="scanok"><span>${pre.offline ? `Нет связи с базой товаров.` : pre.partial ? `Товар есть в базе, но без КБЖУ.` : `Штрихкода ${esc(pre.bc)} пока нет в базе.`} Перепишите КБЖУ на 100 г с упаковки один раз — в следующий раз продукт найдётся по скану.</span></div>` : ""}
      <div class="field"><label for="nfName">Название</label><input id="nfName" type="text" maxlength="60" placeholder="Например, протеиновый батончик" style="font-size:15px;font-weight:600"></div>
      <p class="label" style="margin:16px 0 0">На 100 граммов</p>
      <div class="fields four">
@@ -1489,12 +1762,182 @@ function viewNewFood(pre){
   } else setTimeout(()=>{ try{ $("nfName").focus(); }catch(e){} }, 300);
 }
 
-// ---------- Сканирование этикетки (скоро) ----------
-// Место под будущую функцию: распознавание будет работать через сервер на следующем этапе.
-const scanReady = false;
-function scanButton(title = "Сканировать этикетку"){
-  return `<button type="button" class="scanbtn soonbtn" id="scanLabel" aria-disabled="true"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 9h10M7 12h10M7 15h6"/></svg></span>
-    <div><b>${title} <span class="chip" style="display:inline-flex;padding:2px 8px;font-size:11px;vertical-align:1px">скоро</span></b><span>КБЖУ на 100 г по фото упаковки появятся в следующей версии</span></div></button>`;
+// ---------- Штрихкод и база товаров Open Food Facts ----------
+// Open Food Facts — открытая бесплатная база товаров из магазинов (миллионы позиций). Нужен интернет.
+const OFF_FIELDS = "code,product_name,product_name_ru,product_name_uk,product_name_en,brands,nutriments";
+function scanButton(title = "Сканировать штрихкод"){
+  return `<button type="button" class="scanbtn" id="scanBarcode"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg></span>
+    <div><b>${title}</b><span>Наведите камеру на штрихкод — КБЖУ подставятся сами, если товар есть в базе</span></div></button>`;
+}
+const normS = s => String(s||"").toLowerCase().replace(/ё/g, "е");
+const stemW = w => w.length >= 6 ? w.slice(0, w.length - 2) : w.length >= 4 ? w.slice(0, w.length - 1) : w;
+const splitW = s => s.split(/[\s,()%./«»"-]+/).filter(Boolean);
+// Ранжирование: полное слово в названии > полное слово в ключевых словах > основа слова в названии > основа в ключевых словах
+function matchScore(x, query){
+  const name = normS(x.n), nameW = splitW(name), tagW = splitW(normS(x.t)), words = splitW(normS(query));
+  if (!words.length) return 0;
+  let score = 0;
+  for (const w of words) {
+    const st = stemW(w);
+    const nameFull = nameW.some(h=>h.startsWith(w)) || (/\d/.test(w) && name.includes(w));
+    const tagFull = tagW.some(h=>h.startsWith(w));
+    const nameStem = nameW.some(h=>h.startsWith(st));
+    const tagStem = tagW.some(h=>h.startsWith(st));
+    if (!nameFull && !tagFull && !nameStem && !tagStem) return -1;
+    score += nameFull ? 5 : tagFull ? 4 : nameStem ? 3 : 1;
+    if (nameW.includes(w)) score += 4;                       // слово совпало целиком
+  }
+  const w0 = words[0];
+  if (nameW[0] && nameW[0].startsWith(w0)) score += 2; else if (nameW[0] && nameW[0].startsWith(stemW(w0))) score += 1;
+  return score*100 - name.length;
+}
+const offNum = v => { const n = typeof v === "string" ? parseFloat(v.replace(",", ".")) : v; return typeof n === "number" && isFinite(n) ? n : null; };
+const offName = p => String(p.product_name_ru || p.product_name_uk || p.product_name || p.product_name_en || "").trim();
+const offBrand = p => { const b = Array.isArray(p.brands) ? p.brands[0] : String(p.brands || "").split(",")[0]; return String(b || "").replace(/^[a-z]{2}:/, "").trim(); };
+function offToFood(p, code){
+  if (!p) return null;
+  const nu = p.nutriments || {};
+  let k = offNum(nu["energy-kcal_100g"]);
+  if (k == null && offNum(nu.energy_100g) != null) k = offNum(nu.energy_100g)/4.184;
+  const pr = offNum(nu.proteins_100g), fa = offNum(nu.fat_100g), ca = offNum(nu.carbohydrates_100g);
+  if (pr == null && fa == null && ca == null) return null;
+  const P = pr || 0, F = fa || 0, C = ca || 0;
+  if (k == null) k = P*4 + F*9 + C*4;
+  if ([P,F,C].some(v=>v < 0 || v > 100) || P+F+C > 100.5 || !(k >= 0 && k <= 950)) return null;
+  const name = offName(p); if (!name) return null;
+  const brand = offBrand(p);
+  const n = (brand && !normS(name).includes(normS(brand)) ? `${name} (${brand})` : name).slice(0, 70);
+  return {id:"o"+code, n, k:Math.round(k), p:r1(P), f:r1(F), c:r1(C), bc:String(code), src:"off"};
+}
+function fetchT(url, ms = 12000){
+  const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), ms);
+  return fetch(url, {signal: ctl.signal}).finally(()=>clearTimeout(t));
+}
+// В облаке Telegram на один ключ помещается 4096 символов, поэтому старые товары из интернета вытесняются первыми
+async function saveMyFoods(){
+  if (cloud()) {
+    while (JSON.stringify(myFoods).length > 3900) {
+      let i = -1; for (let j = myFoods.length-1; j >= 0; j--) if (myFoods[j].src === "off") { i = j; break; }
+      if (i < 0) break; myFoods.splice(i, 1);
+    }
+  }
+  return store.set(myFoods, KEY_FOODS);
+}
+async function saveOnlineFood(food){
+  myFoods = myFoods.filter(x=>x.id !== food.id && !(food.bc && x.bc === food.bc));
+  myFoods.unshift(food);
+  await saveMyFoods();
+}
+// Поиск по названию среди товаров магазинов
+function onlineBlock(q){
+  const o = sheetCtx.online;
+  if (!o || o.q !== q) return `<button type="button" class="onlinebtn" id="offSearch"><b>Искать «${esc(q)}» среди товаров магазинов</b><span>Open Food Facts · миллионы продуктов с упаковками и брендами</span></button>`;
+  if (o.status === "loading") return `<div class="onlinehead">Товары магазинов</div><div class="scanning" style="padding:16px 0"><div class="spin" aria-hidden="true"></div><p>Ищу «${esc(q)}»…</p></div>`;
+  if (o.status === "error") return `<div class="onlinehead">Товары магазинов</div><p class="empty" style="padding:12px 4px">Не удалось связаться с базой. Проверьте интернет и попробуйте ещё раз.</p><button type="button" class="link" id="offSearch">Повторить</button>`;
+  return `<div class="onlinehead">Товары магазинов · Open Food Facts</div>` + (o.items.length ? o.items.map((x,i)=>`<div class="prod">
+      <button type="button" class="pick" data-offpick="${i}"><b>${esc(x.n)}</b><span>${fmt(x.k)} ккал · Б ${r1(x.p)} · Ж ${r1(x.f)} · У ${r1(x.c)} на 100 г</span></button></div>`).join("")
+    : `<p class="empty" style="padding:12px 4px">Ничего не нашлось. Попробуйте короче или другими словами, или отсканируйте штрихкод.</p>`)
+    + `<p class="note">Данные о товарах заполняют пользователи Open Food Facts. Сверяйте с упаковкой.</p>`;
+}
+async function offSearch(){
+  const q = (sheetCtx.q || "").trim(); if (q.length < 2) return;
+  sheetCtx.online = {q, status:"loading", items:[]}; $("online").innerHTML = onlineBlock(q);
+  try {
+    const r = await fetchT(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=40&langs=ru,uk,en&fields=${OFF_FIELDS}`, 15000);
+    if (!r.ok) throw new Error(r.status);
+    const j = await r.json(), seen = new Set(), items = [];
+    for (const h of (j.hits || [])) { const f = offToFood(h, h.code); if (!f) continue; const key = normS(f.n) + f.k; if (seen.has(key)) continue; seen.add(key); items.push(f); if (items.length >= 25) break; }
+    if (sheetCtx.online && sheetCtx.online.q === q) sheetCtx.online = {q, status:"done", items};
+  } catch(e) { if (sheetCtx.online && sheetCtx.online.q === q) sheetCtx.online = {q, status:"error", items:[]}; }
+  if ($("online") && (sheetCtx.q||"").trim() === q) $("online").innerHTML = onlineBlock(q);
+}
+// Сканер
+let scanner = null, scanLib = null, scanBusy = false;
+const scanNS = () => window.Html5Qrcode ? window : (window.__Html5QrcodeLibrary__ || null);
+function loadScanLib(){
+  if (scanNS() && scanNS().Html5Qrcode) return Promise.resolve();
+  if (scanLib) return scanLib;
+  scanLib = new Promise((res, rej)=>{
+    const el = document.createElement("script");
+    el.src = "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js";
+    el.onload = ()=>res(); el.onerror = ()=>{ scanLib = null; el.remove(); rej(new Error("load")); };
+    document.head.appendChild(el);
+  });
+  return scanLib;
+}
+function scanFormats(){ const F = scanNS().Html5QrcodeSupportedFormats; return [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128]; }
+async function stopScanner(){
+  const s = scanner; scanner = null;
+  if (!s) return;
+  try { if (s.isScanning) await s.stop(); } catch(e){}
+  try { s.clear(); } catch(e){}
+}
+function viewScan(){
+  sheetCtx.view = "scan"; scanBusy = false;
+  sheetView("Сканировать штрихкод",
+    `<div id="reader" class="reader"><div class="readerph"><div class="spin" aria-hidden="true"></div><p>Включаю камеру…</p></div></div>
+     <p class="note" id="scanStatus" style="text-align:center">Наведите камеру на штрихкод на упаковке и держите ровно.</p>
+     <div class="btnrow"><button class="btn ghost small" type="button" id="scanPhoto">Сфотографировать</button><button class="btn ghost small" type="button" id="scanManual">Ввести цифры</button></div>
+     <div id="scanManualBox" hidden><div class="row2" style="grid-template-columns:1fr auto;margin-top:12px;align-items:end">
+       <div class="field"><label for="bcIn">Цифры под штрихкодом</label><input id="bcIn" type="text" inputmode="numeric" maxlength="14" placeholder="4600000000000"></div>
+       <button class="btn small" type="button" id="bcGo" style="width:auto;padding:12px 18px">Найти</button></div></div>
+     <div id="scanFileHost" hidden></div>`, "", viewPicker);
+  startCamera();
+}
+async function startCamera(){
+  const status = t => { const el = $("scanStatus"); if (el) el.textContent = t; };
+  const noCam = msg => { const r = $("reader"); if (r) r.innerHTML = `<div class="readerph"><p>${esc(msg)}</p></div>`; status("Сфотографируйте штрихкод или введите цифры под ним."); };
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { noCam("Камера здесь недоступна."); return; }
+  try { await loadScanLib(); } catch(e) { noCam("Не удалось загрузить сканер. Нужен интернет."); return; }
+  if (sheetCtx.view !== "scan") return;
+  try {
+    $("reader").innerHTML = "";
+    const NS = scanNS();
+    scanner = new NS.Html5Qrcode("reader", {formatsToSupport: scanFormats(), verbose: false, experimentalFeatures: {useBarCodeDetectorIfSupported: true}});
+    await scanner.start({facingMode: "environment"},
+      {fps: 12, qrbox: (w, h)=>({width: Math.floor(w*0.86), height: Math.floor(Math.min(h, w)*0.42)}), aspectRatio: 1.333},
+      code=>onBarcode(code), ()=>{});
+    if (sheetCtx.view !== "scan") stopScanner();
+  } catch(e) {
+    scanner = null;
+    noCam(/Permission|NotAllowed/i.test(String(e && (e.name || e.message || e))) ? "Нет доступа к камере. Разрешите его в настройках или сфотографируйте штрихкод." : "Камеру не удалось включить.");
+  }
+}
+function onBarcode(code){
+  if (scanBusy || sheetCtx.view !== "scan") return;
+  scanBusy = true; haptic("medium");
+  stopScanner().then(()=>lookupBarcode(code));
+}
+async function scanFromPhoto(file){
+  const st = $("scanStatus"); if (st) st.textContent = "Распознаю штрихкод на фото…";
+  try {
+    await loadScanLib();
+    await stopScanner();
+    const h = new (scanNS().Html5Qrcode)("scanFileHost", {formatsToSupport: scanFormats(), verbose: false});
+    const code = await h.scanFile(file, false);
+    try { h.clear(); } catch(e){}
+    lookupBarcode(code);
+  } catch(e) {
+    if ($("scanStatus")) $("scanStatus").textContent = "На фото не нашёлся штрихкод. Снимите ближе и ровнее или введите цифры под ним.";
+    haptic("heavy");
+  }
+}
+async function lookupBarcode(raw){
+  const code = String(raw || "").replace(/\D/g, "");
+  if (code.length < 8 || code.length > 14) { toast("В штрихкоде должно быть от 8 до 14 цифр"); scanBusy = false; return; }
+  const own = myFoods.find(x=>x.bc === code);
+  if (own) { toast("Нашёлся в ваших продуктах"); viewAmount(own); return; }
+  sheetCtx.view = "scanlookup";
+  sheetView(`Штрихкод ${code}`, `<div class="scanning"><div class="spin" aria-hidden="true"></div><b>Ищу продукт…</b><p>Проверяю базу Open Food Facts</p></div>`, "", viewScan);
+  let food = null, name = "", offline = false;
+  try {
+    const r = await fetchT(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${OFF_FIELDS}`);
+    const j = await r.json();
+    if (j && j.status === 1 && j.product) { food = offToFood(j.product, code); name = offName(j.product); }
+  } catch(e) { offline = true; }
+  if (sheetCtx.view !== "scanlookup") return;
+  if (food) { await saveOnlineFood(food); haptic("medium"); toast("Найдено в базе товаров"); viewAmount(food); return; }
+  viewNewFood({bc: code, n: name, k: "", p: "", f: "", c: "", offline, partial: !!name});
 }
 async function saveNewFood(){
   const name = $("nfName").value.trim();
@@ -1507,9 +1950,10 @@ async function saveNewFood(){
   if (!err && (k<0||k>900)) err = "Калорийность должна быть от 0 до 900 ккал на 100 г.";
   $("nfErr").hidden = !err; $("nfErr").textContent = err;
   if (err) { haptic("heavy"); return; }
-  const food = {id:"u"+Date.now().toString(36), n:name, k, p, f, c};
+  const food = {id:"u"+Date.now().toString(36), n:name, k, p, f, c, ...(sheetCtx.newBc ? {bc: sheetCtx.newBc} : {})};
+  if (food.bc) myFoods = myFoods.filter(x=>x.bc !== food.bc);
   myFoods.unshift(food);
-  await store.set(myFoods, KEY_FOODS);
+  await saveMyFoods();
   viewAmount(food);
 }
 async function toggleFav(id){
@@ -3421,6 +3865,12 @@ document.addEventListener("click", e=>{
   if (b.id==="adaptToggle"){ toggleAdapt(); return; }
   if (b.id==="installGo"){ if (installPrompt) { installPrompt.prompt(); installPrompt.userChoice.finally(()=>{ installPrompt = null; renderInstall(); }); } return; }
   if (b.id==="installHide"){ try { localStorage.setItem("forma_install_hide","1"); } catch(e){} renderInstall(); return; }
+  if (b.id==="scanBarcode"){ haptic(); viewScan(); return; }
+  if (b.id==="scanPhoto"){ $("bcFile").value = ""; $("bcFile").click(); return; }
+  if (b.id==="scanManual"){ $("scanManualBox").hidden = false; stopScanner(); setTimeout(()=>{ try { $("bcIn").focus(); } catch(e){} }, 50); return; }
+  if (b.id==="bcGo"){ lookupBarcode($("bcIn").value); return; }
+  if (b.id==="offSearch"){ haptic(); offSearch(); return; }
+  if (b.dataset.offpick){ const f = sheetCtx.online && sheetCtx.online.items[+b.dataset.offpick]; if (f) { haptic(); saveOnlineFood(f); viewAmount(f); } return; }
   if (b.id==="xferExport"){ exportData(); return; }
   if (b.id==="xferCopyAgain"){ const t = $("xferOut"); try { navigator.clipboard.writeText(t.value).then(()=>toast("Скопировано"), ()=>{ t.focus(); t.select(); toast("Выделите текст и скопируйте"); }); } catch(e){ t.focus(); t.select(); } return; }
   if (b.id==="xferImport"){ viewImport(); return; }
@@ -3638,10 +4088,12 @@ document.addEventListener("click", e=>{
   }
 });
 $("scrim").addEventListener("click", closeSheet);
+$("bcFile").addEventListener("change", e=>{ const f = e.target.files && e.target.files[0]; if (f && sheetCtx.view === "scan") scanFromPhoto(f); });
 document.addEventListener("keydown", e=>{
   if (e.key==="Escape") { if (!$("sheet").hidden) closeSheet(); else if (!$("wo").hidden) minimizeWo(); }
+  if (e.key==="Enter" && !$("sheet").hidden && e.target.id==="q" && (sheetCtx.filter||"all")==="all" && (sheetCtx.q||"").trim().length >= 2) { e.preventDefault(); offSearch(); return; }
   if (e.key==="Enter" && !$("sheet").hidden && e.target.tagName==="INPUT" && e.target.id!=="q") {
-    if (sheetCtx.view==="amount") confirmAmount(); else if (sheetCtx.view==="new") saveNewFood(); else if (sheetCtx.view==="weight") saveWeight(); else if (sheetCtx.view==="tplEdit") saveTplDraft(); else if (sheetCtx.view==="newex") saveNewEx(); else if (sheetCtx.view==="pr") savePR();
+    if (sheetCtx.view==="amount") confirmAmount(); else if (sheetCtx.view==="new") saveNewFood(); else if (sheetCtx.view==="weight") saveWeight(); else if (sheetCtx.view==="tplEdit") saveTplDraft(); else if (sheetCtx.view==="newex") saveNewEx(); else if (sheetCtx.view==="scan" && e.target.id==="bcIn") lookupBarcode(e.target.value); else if (sheetCtx.view==="pr") savePR();
   }
 });
 document.addEventListener("input", e=>{
