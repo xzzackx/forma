@@ -1015,7 +1015,7 @@ section:not([hidden]) > .stack > *:nth-child(n+5){animation-delay:.16s}
 
       <button class="btn" id="saveBtn" type="button">Сохранить</button>
       <button class="link" type="button" id="obAgain" style="align-self:center;color:var(--muted)">Пройти знакомство заново</button>
-      <p class="note" style="text-align:center;margin:0">Форма · версия 2.6</p>
+      <p class="note" style="text-align:center;margin:0">Форма · версия 2.7</p>
     </div>
   </section>
 </div>
@@ -3974,9 +3974,8 @@ document.addEventListener("click", e=>{
   if (b.dataset.plbar){ sheetCtx.bar = +b.dataset.plbar; document.querySelectorAll("[data-plbar]").forEach(x=>x.setAttribute("aria-pressed", x===b)); haptic(); renderPlates(); return; }
   if (b.id==="plAddWu"){ addWarmups(); return; }
   if (b.dataset.addset){
-    const e = active.ex[+b.dataset.addset], last = e.sets[e.sets.length-1];
-    const base = e.sets.slice().reverse().find(x=>x.k!=="w") || last;
-    e.sets.push(base ? (isTime(e) ? {t:base.t, done:false} : {w:base.w, r:base.r, done:false}) : emptySet(e));
+    const e = active.ex[+b.dataset.addset];
+    e.sets.push(emptySet(e));   // новый подход всегда пустой, без копирования веса и повторов
     haptic(); saveActiveSoon(); renderWo(); return;
   }
   if (b.dataset.rmset){ const e = active.ex[+b.dataset.rmset]; if (e.sets.length > 1) e.sets.pop(); haptic(); saveActiveSoon(); renderWo(); return; }
